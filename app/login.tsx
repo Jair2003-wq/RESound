@@ -83,7 +83,6 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         position:'absolute',
         top:350,
-
         paddingHorizontal: 10,
         backgroundColor:"#ffffff",
         fontFamily:"Montserrat_400Regular",
