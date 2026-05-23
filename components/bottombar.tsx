@@ -1,44 +1,103 @@
-import Feather from '@expo/vector-icons/Feather';
+import {View,TouchableOpacity,StyleSheet, Animated, Easing} from 'react-native' // animated y Easing
+import { useRef } from 'react'; // useRef para mantener las referencias de las animaciones
+import Feather from '@expo/vector-icons/Feather'
 import { useRouter } from "expo-router";
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context'; 
+
+const router=useRouter();
 
 export default function BottomBar(){
-    const router=useRouter();
+    const insets = useSafeAreaInsets(); 
+
+    // CONFIGURACIÓN DE ANIMACIONES
+    
+    // Crear valores animados para la escala de cada botón empiezan en 1 = tamaño normal
+    const scaleHome = useRef(new Animated.Value(1)).current;
+    const scaleSearch = useRef(new Animated.Value(1)).current;
+    const scaleHeart = useRef(new Animated.Value(1)).current;
+
+    // Función para ejecutar la animación de escala
+    const animateButton = (animatedValue: Animated.Value, toValue: number) => {
+        Animated.timing(animatedValue, {
+            toValue: toValue,         // El valor final como 1.2 para agrandar, 1 para normal
+            duration: 150,            // Duración muy corta para que se sienta normal
+            easing: Easing.out(Easing.quad), // Suavizado para que se vea natural
+            useNativeDriver: true,    // Usar el driver para mejor rendimiento
+        }).start();
+    };
+
+    // Funciones para cuando se PRESIONA agrandar
+    const onPressInHome = () => animateButton(scaleHome, 1.2);     // Agranda un 20%
+    const onPressInSearch = () => animateButton(scaleSearch, 1.2); // Agranda un 20%
+    const onPressInHeart = () => animateButton(scaleHeart, 1.2);   // Agranda un 20%
+
+    // Funciones para cuando se SUELTA Volver a normal
+    const onPressOutHome = () => animateButton(scaleHome, 1);     // Vuelve a tamaño normal
+    const onPressOutSearch = () => animateButton(scaleSearch, 1); // Vuelve a tamaño normal
+    const onPressOutHeart = () => animateButton(scaleHeart, 1);   // Vuelve a tamaño normal
+
+    // ---------------------------------------------------
 
     return(
-        <View style={styles.container}>
-            <TouchableOpacity style={styles.button} onPress={()=>router.push('/(tabs)/main_menu')}>
-                <Feather name='home' size={28}></Feather>
+        <View style={[styles.container, { bottom: Math.max(insets.bottom, 16) + 20 }]}>
+            
+            {/* BOTÓN HOME CON ANIMACIÓN */}
+            {/* Se envuelve el Feather en un Animated.View para que se aplique la escala */}
+            <TouchableOpacity 
+                style={styles.button}
+                activeOpacity={1} // Desactiva la opacidad de TouchableOpacity para que solo se vea la escala
+                onPressIn={onPressInHome}   // Llama a la función de agrandar al tocar
+                onPressOut={onPressOutHome} // Llama a la función de normalizar al soltar
+            >
+                <Animated.View style={{ transform: [{ scale: scaleHome }] }}>
+                    <Feather name='home' size={28}></Feather>
+                </Animated.View>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.button}>
-                <Feather name='search' size={28}></Feather>
+            {/* BOTÓN SEARCH CON ANIMACIÓN */}
+            {/* Se envuelve el Feather en un Animated.View para que se aplique la escala */}
+            <TouchableOpacity 
+                style={styles.button}
+                activeOpacity={1} 
+                onPressIn={onPressInSearch}   
+                onPressOut={onPressOutSearch} 
+            >
+                <Animated.View style={{ transform: [{ scale: scaleSearch }] }}>
+                    <Feather name='search' size={28}></Feather>
+                </Animated.View>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.button}>
-                <Feather name='heart' size={28}></Feather>
+            {/* BOTÓN HEART CON ANIMACIÓN */}
+            {/* Se envuelve el Feather en un Animated.View para que se aplique la escala */}
+            <TouchableOpacity 
+                style={styles.button}
+                activeOpacity={1} 
+                onPressIn={onPressInHeart}   
+                onPressOut={onPressOutHeart}
+            >
+                <Animated.View style={{ transform: [{ scale: scaleHeart }] }}>
+                    <Feather name='heart' size={28}></Feather>
+                </Animated.View>
             </TouchableOpacity>
 
         </View>
-
-
     )
 }
 
 const styles=StyleSheet.create({
     container:{
         position:'absolute',
-        bottom:0,
-        left:0,
-        right:0,
-        height:50,
+        bottom:0, 
+        left:20,   
+        right:20,  
+        height:60, 
         backgroundColor:'#73d5f9',
-        borderRadius:0,
+        borderRadius:20, 
 
         flexDirection:'row',
         justifyContent:'space-around',
         alignItems:'center',
-        elevation:1,
+        elevation:4, 
 
     },
     button:{

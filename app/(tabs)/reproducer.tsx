@@ -129,7 +129,7 @@ export default function Reproducer() {
     return (
 
         <View style={styles.container}>
-            <TouchableOpacity style={styles.arrowButton} onPress={() => router.back()}>
+            <TouchableOpacity style={styles.arrowButton} onPress={() => router.push('/main_menu')}>
                 <FontAwesome6 name="circle-arrow-left" size={24} color="black" />
             </TouchableOpacity>
 
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
     arrowButton:{
         position:'absolute',
         top:50,
-        left:500,
+        left:50,
 
     },
 
