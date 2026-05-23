@@ -1,10 +1,12 @@
 import { Montserrat_400Regular, useFonts } from "@expo-google-fonts/montserrat";
-import { Image,Modal, StyleSheet, Text, TouchableOpacity, View, Animated, Easing, ScrollView, SafeAreaView } from "react-native"; 
+import { Image, StyleSheet, Text, TouchableOpacity, View, Animated, Easing, ScrollView, SafeAreaView } from "react-native"; 
 import { useRouter } from "expo-router";
 import { useRef, useEffect } from "react"; // Se agrega useEffect para controlar el bucle del del fondo musical
 import Feather from '@expo/vector-icons/Feather';
+import MiniPlayer from "@/components/ui/miniplayer";
 
 export default function MainMenu (navigation : any){
+    const router=useRouter();
 
     const[fontsLoaded]=useFonts({
         Montserrat_400Regular
@@ -182,7 +184,8 @@ export default function MainMenu (navigation : any){
                             style={styles.buttonArtist}
                             activeOpacity={1}
                             onPressIn={() => animateScale(scaleArtist, 1.1)}
-                            onPressOut={() => animateScale(scaleArtist, 1)}>
+                            onPressOut={() => animateScale(scaleArtist, 1)}
+                            onPress={()=> router.push('/reproducer')}>
                                 <Image
                                 source={require("@/assets/images/paleta.png")}
                                 style={styles.artistIcon}
@@ -238,6 +241,40 @@ export default function MainMenu (navigation : any){
         </SafeAreaView>
     );
         
+    return(
+        <View>
+
+            <Text style={styles.title}>Hola uwu</Text>
+            <TouchableOpacity style={styles.buttonArtist} onPress={()=>router.push("/reproducer")}>
+                <Image
+                source={require("@/assets/images/paleta.png")}
+                style={styles.artistIcon}
+                />
+                <Text style={styles.text}>Artista</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.buttonGenero}>
+                <Image
+                source={require("@/assets/images/genero.png")}
+                style={styles.generoIcon}
+                />
+                <Text style={styles.text}>Género</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.buttonMusic}>
+                <Image
+                source={require("@/assets/images/musica.png")}
+                style={styles.musicIcon}
+                />
+                <Text style={styles.text}>Canción</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.buttonAsist}>
+                <Image
+                source={require("@/assets/images/logonegro.png")}
+                style={styles.asistIcon}
+                />
+            </TouchableOpacity>
+        </View>
+    )
+       
 } 
 
 const styles=StyleSheet.create({

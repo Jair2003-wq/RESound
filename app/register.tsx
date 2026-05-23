@@ -1,6 +1,7 @@
+
 import { Montserrat_400Regular, useFonts } from "@expo-google-fonts/montserrat";
 import { useState, useRef, useEffect } from "react"; // Se agregan useRef y useEffect para las animaciones
-import { ActivityIndicator, Image, Modal, StyleSheet, Text, TextInput, TouchableOpacity, View, Animated, Easing } from "react-native"; // Se agregan Animated y Easing
+import { ActivityIndicator, Image, Modal, StyleSheet, Text, TextInput, TouchableOpacity, View, Animated, Easing } from "react-native" // Se agregan Animated y Easing
 import { useRouter } from "expo-router";
 import Feather from '@expo/vector-icons/Feather'; // Importación para los iconos de las mini notas del fondo
 
@@ -334,6 +335,7 @@ export default function Register( {navigation} : any){
     );
 
 }
+
 const styles = StyleSheet.create({
     container: {
         backgroundColor: "#fff",

@@ -2,9 +2,11 @@ import { Tabs } from 'expo-router';
 import React from 'react';
 import { View } from 'react-native';
 import BottomBar from '../../components/bottombar';
-import Profile from '@/components/ui/profile';
+import Profile from '@/components/profile';
+import { usePathname } from 'expo-router';
 
 export default function TabLayout() {
+  const pathname=usePathname();
   return(
     <View style={{flex:1}}>
       <Tabs screenOptions={{
@@ -13,7 +15,8 @@ export default function TabLayout() {
 
       }}/>
       <BottomBar/>
-      <Profile/>
+      {pathname !=="/reproducer" &&(
+      <Profile/>)}
 
     </View>
 
