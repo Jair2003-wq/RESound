@@ -1,9 +1,10 @@
 import { Montserrat_400Regular, useFonts } from "@expo-google-fonts/montserrat";
 import { Image,Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
-import Feather from '@expo/vector-icons/Feather';
+import MiniPlayer from "@/components/ui/miniplayer";
 
 export default function MainMenu (navigation : any){
+    const router=useRouter();
 
     const[fontsLoaded]=useFonts({
         Montserrat_400Regular
@@ -12,7 +13,7 @@ export default function MainMenu (navigation : any){
         <View>
 
             <Text style={styles.title}>Hola uwu</Text>
-            <TouchableOpacity style={styles.buttonArtist}>
+            <TouchableOpacity style={styles.buttonArtist} onPress={()=>router.push("/reproducer")}>
                 <Image
                 source={require("@/assets/images/paleta.png")}
                 style={styles.artistIcon}

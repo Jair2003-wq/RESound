@@ -1,188 +1,214 @@
+import { StyleSheet, Text, TextInput, TouchableOpacity, View, Image, Modal, ActivityIndicator } from "react-native";
 import { Montserrat_400Regular, useFonts } from "@expo-google-fonts/montserrat";
-import { useState } from "react";
-import { ActivityIndicator, Image, Modal, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
-export default function Register( {navigation} : any){
-    const router=useRouter();
-    const[nombre,setNombre]=useState("");
-    const[apellidos,setApellidos]=useState("");
-    const[email,setEmail]=useState("");
-    const[password, setPassword]=useState("");
-    const[passwordConfirm,setPasswordConfirm]=useState("");
-    const[fontsLoaded]=useFonts({
-        Montserrat_400Regular
-    });
-    const[codigo,setCodigo]=useState("");
-    const[mostratModal,setMostrarModal]=useState(false);
-    const[loading,setLoading]=useState(false);
-    if (!fontsLoaded) return null;
-    const handleLogin = () => {
-        if(!email || !password){
-            alert("Completa los campos");
-            return;
-        
-        }
-        setMostrarModal(true);
-    };
-    const verificarContraseña = () =>{
-        if(!password || passwordConfirm){
-            alert("Tu contraseña no coincide")
-            return;
-        }
-    };
-    const confirmarCodigo = () => {
-            if(!codigo) {
-                alert("Ingresar el código que se envió a tu correo");
-                return;
-            }setLoading(true);
+import { useState } from "react";
 
-            setTimeout(() =>{
-                setLoading(false);
-                alert("Cuenta creada exitosamente")
-                setMostrarModal(false);
-            },2000);
-    };
+export default function RecoverPassword() {
+  const [fontsLoaded] = useFonts({ Montserrat_400Regular });
+  const router = useRouter();
 
+  const [user, setUser] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
+  const [mostrarModal, setMostrarModal] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [codigo, setCodigo] = useState("");
+  const [validando, setValidando] = useState(true);
 
-    return(
-        <View style={styles.container}>
-            <Text style={styles.title}>Ingresa los datos para crear la cuenta</Text>
+  const handleModify = () => {
+    if (!user || !newPassword || !confirmNewPassword) {
+      alert("Completa todos los campos");
+      return false;
+    }
+    return true;
+  };
 
-            <Image
-             source={require("@/assets/images/logo.png")}
-             style={styles.logo}
-            />
-            <TextInput
-            placeholder="Nombre"
-            value={nombre}
-            onChangeText={setNombre}
-            style={styles.input}
-            />
-             <TextInput
-            placeholder="Apellidos"
-            value={apellidos}
-            onChangeText={setApellidos}
-            style={styles.input}
-            />
-            <TextInput
-            placeholder="Correo"
-            value={email}
-            onChangeText={setEmail}
-            style={styles.input}
-            />
-            <TextInput
-            placeholder="Contraseña"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            style={styles.input}
-            />
-            <TextInput
-            placeholder="Confirmar constraseña"
-            value={passwordConfirm}
-            onChangeText={setPasswordConfirm}
-            secureTextEntry
-            style={styles.input}
-            />
-            <TouchableOpacity style={styles.button}onPress={()=>{handleLogin();verificarContraseña();}}>
-                <Text style={styles.buttonText}>Crear usuario</Text>
-            </TouchableOpacity>
+  const verifyNewPassword = () => {
+    if (newPassword !== confirmNewPassword) {
+      alert("Las contraseñas no coinciden");
+      return false;
+    }
+    return true;
+  };
 
-            <Modal visible={mostratModal} transparent animationType="fade">
-                <View style={styles.overlay}>
-                    <View style={styles.modalBox}>
-                        <Text style={styles.modalTitle}>
-                            Ingresa el código de confirmación
-                        </Text>
-                        <TextInput
-                        placeholder="Código"
-                        value={codigo}
-                        onChangeText={setCodigo}
-                        style={styles.input}
-                        ></TextInput>
+  const confirmarCodigo = () => {
+    // Aquí podrías validar el código ingresado
+    // Por ahora solo cerramos el modal y navegamos
+    setMostrarModal(false);
+    router.push("/login");
+  };
 
-                        <TouchableOpacity style={styles.button} onPress={() => { 
-                            confirmarCodigo(); 
-                            router.push("/login");
-                        }}
-                             disabled={loading}>
-                            {loading ?(
-                                <ActivityIndicator color="blue"/>
-                            ): (
-                                <Text style={styles.buttonText}>Confirmar</Text>
-                            )}
-                        </TouchableOpacity>
+  return (
+    <View style={styles.container}>
+      <Image source={require("@/assets/images/logo.png")} style={styles.logo} />
 
-                        <TouchableOpacity onPress={()=> setMostrarModal(false)}>
-                            <Text style={{marginTop:10,color:"red"}}>Cancelar</Text>
-                        </TouchableOpacity>
-                    </View>
-                </View>
-            </Modal>
+      <TextInput
+        style={styles.input1}
+        placeholder="Usuario"
+        value={user}
+        onChangeText={setUser}
+      />
+      <TextInput
+        style={styles.input2}
+        placeholder="Nueva contraseña"
+        secureTextEntry
+        value={newPassword}
+        onChangeText={setNewPassword}
+      />
+      <TextInput
+        style={styles.input3}
+        placeholder="Confirmar nueva contraseña"
+        secureTextEntry
+        value={confirmNewPassword}
+        onChangeText={setConfirmNewPassword}
+      />
+
+      <TouchableOpacity
+        style={styles.button1}
+        onPress={() => {
+          const modified = handleModify();
+          const verified = verifyNewPassword();
+          if (modified && verified) {
+            setMostrarModal(true);
+            setLoading(true);
+            setValidando(true);
+
+            // Simula validación de 2 segundos
+            setTimeout(() => {
+              setLoading(false);
+              setValidando(false);
+            }, 2000);
+          }
+        }}
+      >
+        <Text style={styles.textbut1}>Validar</Text>
+      </TouchableOpacity>
+
+      {/* Modal */}
+      <Modal visible={mostrarModal} transparent animationType="fade">
+        <View style={styles.overlay}>
+          <View style={styles.modalBox}>
+            <Text style={styles.modalTitle}>
+              Ingresa el código de confirmación
+            </Text>
+
+            {validando ? (
+              <>
+                <ActivityIndicator size="large" color="blue" />
+                <Text style={{ marginTop: 10 }}>Validando...</Text>
+              </>
+            ) : (
+              <>
+                <TextInput
+                  placeholder="Código"
+                  value={codigo}
+                  onChangeText={setCodigo}
+                  style={styles.inputModal}
+                />
+
+                <TouchableOpacity
+                  style={styles.button}
+                  onPress={confirmarCodigo}
+                >
+                  <Text style={styles.buttonText}>Confirmar</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity onPress={() => setMostrarModal(false)}>
+                  <Text style={{ marginTop: 10, color: "red" }}>Cancelar</Text>
+                </TouchableOpacity>
+              </>
+            )}
+          </View>
         </View>
-    );
-
+      </Modal>
+    </View>
+  );
 }
+
 const styles = StyleSheet.create({
-    container: {
-        backgroundColor: "#fff",
-        flex: 1,
-        justifyContent: "center",
-        alignItems:"center",
-    },
-    logo: {
-        width: 120,
-        height: 120,
-        marginBottom: 30,
-
-    },
-    title: {
-        fontSize:20,
-        marginBottom:18,
-        fontFamily:"Montserrat_400Regular",
-
-    },
-    input: {
-        width: 250,
-        height: 40,
-        borderWidth: 1,
-        marginBottom: 10,
-        paddingHorizontal: 10,
-        backgroundColor:"#ffffff",
-        fontFamily:"Montserrat_400Regular",
-    },
-    button: {
-        backgroundColor: "#f285f8",
-        padding: 10,
-        width:250,
-        alignItems: "center",
-
-    },
-    buttonText: {
-        color:"white",
-        fontFamily:"Montserrat_400Regular",
-    },
-    overlay: {
-        flex: 1,
-        backgroundColor: "rgba(0,0,0,0.5)",
-        justifyContent: "center",
-        alignItems: "center",
-    },
-
-    modalBox: {
-        width: 300,
-        backgroundColor: "white",
-        padding: 20,
-        borderRadius: 10,
-        alignItems: "center",
-    },
-
-    modalTitle: {
-        fontSize: 18,
-        marginBottom: 15,
-        fontFamily: "Montserrat_400Regular",
-        textAlign: "center"
-    },
-
-
-})
+  container: {
+    backgroundColor: "#fff",
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  logo: {
+    width: 120,
+    height: 120,
+    marginBottom: 20,
+    position: "absolute",
+    top: 120,
+    alignSelf: "center",
+  },
+  input1: {
+    width: 250,
+    height: 40,
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    marginVertical: 10,
+    fontFamily: "Montserrat_400Regular",
+  },
+  input2: {
+    width: 250,
+    height: 40,
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    marginVertical: 10,
+    fontFamily: "Montserrat_400Regular",
+  },
+  input3: {
+    width: 250,
+    height: 40,
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    marginVertical: 10,
+    fontFamily: "Montserrat_400Regular",
+  },
+  button1: {
+    backgroundColor: "#f285f8",
+    padding: 10,
+    width: 250,
+    position: "absolute",
+    top: 520,
+    alignItems: "center",
+  },
+  textbut1: {
+    fontFamily: "Montserrat_400Regular",
+  },
+  overlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  modalBox: {
+    width: 300,
+    backgroundColor: "#fff",
+    borderRadius: 10,
+    padding: 20,
+    alignItems: "center",
+  },
+  modalTitle: {
+    fontSize: 18,
+    marginBottom: 15,
+    fontFamily: "Montserrat_400Regular",
+  },
+  inputModal: {
+    width: 200,
+    height: 40,
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    marginVertical: 10,
+  },
+  button: {
+    backgroundColor: "#f285f8",
+    padding: 10,
+    width: 200,
+    alignItems: "center",
+    marginTop: 10,
+  },
+  buttonText: {
+    color: "#fff",
+    fontFamily: "Montserrat_400Regular",
+  },
+});
