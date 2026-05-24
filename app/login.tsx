@@ -1,27 +1,27 @@
 import { Montserrat_400Regular, useFonts } from "@expo-google-fonts/montserrat";
 import { useRouter } from "expo-router";
-import { useState, useRef, useEffect } from "react"; // Se agregaron useRef y useEffect para las animaciones
-import { Image, StyleSheet, Text, TextInput, TouchableOpacity, View, Animated, Easing } from "react-native"; // Se agregaron Animated y Easing
-import Feather from '@expo/vector-icons/Feather'; // Importa para los iconos de las mini notas del fondo
+import { useState, useRef, useEffect } from "react";
+import { Image, StyleSheet, Text, TextInput, TouchableOpacity, View, Animated, Easing, Alert, ActivityIndicator } from "react-native";
+import Feather from '@expo/vector-icons/Feather';
+import { supabase } from "./lib/supabase";
 
 export default function Login( {navigation} : any){
     const router = useRouter();
     const[email,setEmail]=useState("");
     const[password, setPassword]=useState("");
+    const[loading, setLoading]=useState(false);
     const[fontsLoaded]=useFonts({
         Montserrat_400Regular
     });
 
-    // CONFIGURACIÓN DE ANIMACIONES
     const logoTranslateY = useRef(new Animated.Value(-50)).current; 
     const logoOpacity = useRef(new Animated.Value(0)).current;
     const logoBeatScale = useRef(new Animated.Value(1)).current;
     const emailScale = useRef(new Animated.Value(1)).current;
     const passwordScale = useRef(new Animated.Value(1)).current;
     const buttonScale = useRef(new Animated.Value(1)).current;
-    const linkScale = useRef(new Animated.Value(1)).current; // Escala para el enlace de Crear Cuenta
+    const linkScale = useRef(new Animated.Value(1)).current;
 
-    // ANIMACIONES PARA LAS NOTAS FLOTANTES Y LAS OLAS DE ABAJO
     const noteAnim1 = useRef(new Animated.Value(0)).current;
     const noteAnim2 = useRef(new Animated.Value(0)).current;
     const noteAnim3 = useRef(new Animated.Value(0)).current;
@@ -31,10 +31,8 @@ export default function Login( {navigation} : any){
 
     const waveAnim1 = useRef(new Animated.Value(0)).current;
     const waveAnim2 = useRef(new Animated.Value(0)).current;
-    // -----------------------------------------------------------------------------------
 
     useEffect(() => {
-        // CONTROLADORES DE BUCLE PARA LAS NOTAS 
         const startFloating = (value: Animated.Value, duration: number) => {
             Animated.loop(
                 Animated.sequence([
@@ -57,9 +55,8 @@ export default function Login( {navigation} : any){
         startFloating(noteAnim5, 3800);
         startFloating(noteAnim6, 5200);
 
-        startWaves(waveAnim1, 14000); // Onda del fondo lenta
-        startWaves(waveAnim2, 10000); // Onda frontal más rápida
-        // ---------------------------------------------------------------------------------------
+        startWaves(waveAnim1, 14000);
+        startWaves(waveAnim2, 10000);
 
         Animated.parallel([
             Animated.timing(logoTranslateY, {
@@ -101,19 +98,27 @@ export default function Login( {navigation} : any){
             useNativeDriver: true,
         }).start();
     };
-    // FIN DE BLOQUE ANIMACIONES
 
     if (!fontsLoaded) return null;
-    const handleLogin = () => {
+
+    const handleLogin = async () => {
         if(!email || !password){
             alert("Completa los campos");
             return;
-        
         }
-        alert("Login exitoso");
+        setLoading(true);
+        const { error } = await supabase.auth.signInWithPassword({
+            email,
+            password,
+        });
+        setLoading(false);
+        if(error){
+            Alert.alert("Error", error.message);
+        } else {
+            router.push("/preferences");
+        }
     }
 
-    // Convierte los tiempos en desplazamientos y rotaciones fluidas
     const float1 = noteAnim1.interpolate({ inputRange: [0, 1], outputRange: [0, -40] });
     const float2 = noteAnim2.interpolate({ inputRange: [0, 1], outputRange: [0, 50] });
     const float3 = noteAnim3.interpolate({ inputRange: [0, 1], outputRange: [0, -60] });
@@ -126,11 +131,8 @@ export default function Login( {navigation} : any){
 
     return(
         <View style={styles.container}>
-            {/* CAPA DE FONDO OSCURO CON NOTAS FLOTANTES Y OLAS EN LA PARTE DE ABAJO */}
             <View style={StyleSheet.absoluteFillObject}>
                 <View style={styles.darkBackground} />
-                
-                {/* Lluvia de Notas de abajo */}
                 <Animated.View style={[styles.floatingNote, { top: 70, left: 35, transform: [{ translateY: float1 }] }]}>
                     <Feather name="music" size={26} color="rgba(227, 47, 236, 0.35)" />
                 </Animated.View>
@@ -143,57 +145,52 @@ export default function Login( {navigation} : any){
                 <Animated.View style={[styles.floatingNote, { top: 220, right: 80, transform: [{ translateY: float4 }] }]}>
                     <Feather name="music" size={22} color="rgba(108, 47, 235, 0.3)" />
                 </Animated.View>
-
-                {/* Notas flotantes en zona medio/baja */}
                 <Animated.View style={[styles.floatingNote, { bottom: 260, left: 50, transform: [{ translateY: float5 }] }]}>
                     <Feather name="music" size={28} color="rgba(108, 47, 235, 0.35)" />
                 </Animated.View>
                 <Animated.View style={[styles.floatingNote, { bottom: 220, right: 45, transform: [{ translateY: float6 }] }]}>
                     <Feather name="music" size={31} color="rgba(227, 47, 236, 0.35)" />
                 </Animated.View>
-
-                {/* OLAS FLUIDAS EN LA PARTE DE ABAJO DE LA PANTALLA */}
                 <View style={styles.waveContainer}>
-                    {/* Primera ola trasera la morada */}
                     <Animated.View style={[styles.waveBack, { transform: [{ rotate: spinWave1 }] }]} />
-                    {/* Segunda ola frontal la de magenta */}
                     <Animated.View style={[styles.waveFront, { transform: [{ rotate: spinWave2 }] }]} />
                 </View>
             </View>
-            {/* -------------------------------------------------------------------------------------- */}
 
-             <Animated.Image
-             source={require("@/assets/images/logo.png")}
-             style={[
-                styles.logo,
-                {
-                    opacity: logoOpacity,
-                    transform: [
-                        { translateY: logoTranslateY },
-                        { scale: logoBeatScale }
-                    ]
-                }
-             ]}
+            <Animated.Image
+                source={require("@/assets/images/logo.png")}
+                style={[
+                    styles.logo,
+                    {
+                        opacity: logoOpacity,
+                        transform: [
+                            { translateY: logoTranslateY },
+                            { scale: logoBeatScale }
+                        ]
+                    }
+                ]}
             />
-            {/* Estilo titleDark para ver fondo de pantalla oscuro */}
+
             <Text style={styles.titleDark}>Bienvenido a RESound</Text>
             
             <Animated.View style={{ transform: [{ scale: emailScale }], position: 'absolute', top: 350 }}>
                 <TextInput
                 placeholder="Correo"
-                placeholderTextColor="rgba(255,255,255,0.4)" // contraste baja de las letras de adentro
+                placeholderTextColor="rgba(255,255,255,0.4)"
                 value={email}
                 onChangeText={setEmail}
                 onFocus={() => animateScale(emailScale, 1.05)}
                 onBlur={() => animateScale(emailScale, 1)}
                 style={[styles.input1, styles.inputDark, { top: 0, position: 'relative' }]}
+                autoCapitalize="none"
+                keyboardType="email-address"
                 />
             </Animated.View>
 
             <Animated.View style={{ transform: [{ scale: passwordScale }], position: 'absolute', top: 420 }}>
                 <TextInput
                 placeholder="Contraseña"
-                placeholderTextColor="rgba(255,255,255,0.4)" // trasparente
+                placeholderTextColor="rgba(255,255,255,0.4)"
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry
@@ -209,26 +206,29 @@ export default function Login( {navigation} : any){
                 activeOpacity={1}
                 onPressIn={() => animateScale(buttonScale, 1.1)}
                 onPressOut={() => animateScale(buttonScale, 1)}
-                onPress={()=>{router.push("/preferences"); handleLogin();}}>
-                    <Text style={styles.buttonText}>Entrar</Text>
+                onPress={handleLogin}
+                disabled={loading}>
+                    {loading ? (
+                        <ActivityIndicator color="white"/>
+                    ) : (
+                        <Text style={styles.buttonText}>Entrar</Text>
+                    )}
                 </TouchableOpacity>
             </Animated.View>
 
-            {/* Se envolvió el link en un Animated.View para darle interactividad y escala */}
             <Animated.View style={{ transform: [{ scale: linkScale }], position: 'absolute', top: 590 }}>
                 <TouchableOpacity 
                 activeOpacity={1}
                 onPressIn={() => animateScale(linkScale, 1.1)} 
                 onPressOut={() => animateScale(linkScale, 1)}   
                 onPress={() => router.push("/register")}>
-                    {/* Cambiado a linkDark para brillar bien sobre fondo oscuro */}
-                    <Text style={[styles.linkDark, { top: 0, position: 'relative' }]}>Crear cuenta</Text>
+                    <Text style={styles.linkDark}>Crear cuenta</Text>
                 </TouchableOpacity>
             </Animated.View>
         </View>
     );
-
 }
+
 const styles = StyleSheet.create({
     container: {
         backgroundColor: "#fff",
@@ -236,7 +236,6 @@ const styles = StyleSheet.create({
         justifyContent: "center",
         alignItems:"center",
     },
-    // CAPAS DE ESTILOS PARA ENTORNO OSCURO, LLUVIA Y ANIMACIÓN DE OLAS DE ABAJO
     darkBackground: {
         ...StyleSheet.absoluteFillObject,
         backgroundColor: '#0a0914', 
@@ -246,7 +245,7 @@ const styles = StyleSheet.create({
     },
     waveContainer: {
         position: 'absolute',
-        bottom: -320, // Oculta el excedente cuadrado abajo para que se vea bien
+        bottom: -320,
         width: '100%',
         height: 450,
         alignItems: 'center',
@@ -255,16 +254,16 @@ const styles = StyleSheet.create({
         position: 'absolute',
         width: 580,
         height: 560,
-        borderRadius: 240, // Radio masivo asimétrico que hace que se vea la silueta líquida
-        backgroundColor: 'rgba(108, 47, 235, 0.22)', // el color morado
+        borderRadius: 240,
+        backgroundColor: 'rgba(108, 47, 235, 0.22)',
         bottom: 0,
     },
     waveFront: {
         position: 'absolute',
         width: 550,
         height: 530,
-        borderRadius: 220, // Curvatura desfasada para que se rompa simetría
-        backgroundColor: 'rgba(227, 47, 236, 0.25)', // rosa medio morado
+        borderRadius: 220,
+        backgroundColor: 'rgba(227, 47, 236, 0.25)',
         bottom: -20,
     },
     titleDark: {
@@ -286,11 +285,7 @@ const styles = StyleSheet.create({
         color:"rgba(255,255,255,0.75)",              
         textDecorationLine:"underline",
         fontFamily:"Montserrat_400Regular",
-        position:'absolute',
-        top: 590, 
-        alignSelf:'center',
     },
-    // -------------------------------------------------------------------------------------------------
     logo: {
         width: 160, 
         height: 160,
@@ -298,7 +293,6 @@ const styles = StyleSheet.create({
         position: 'absolute',
         top: 100, 
         alignSelf:'center'
-
     },
     title: {
         fontSize:24,
@@ -320,7 +314,7 @@ const styles = StyleSheet.create({
         backgroundColor:"#ffffff",
         fontFamily:"Montserrat_400Regular",
     },
-     input2: {
+    input2: {
         width: 250,
         height: 40,
         borderWidth: 1,
