@@ -256,6 +256,7 @@ export default function MainMenu() {
 
     if (!fontsLoaded) return null;
 
+
     return (
 
         <SafeAreaView style={{ flex: 1, backgroundColor: '#0a0914' }}>
@@ -487,7 +488,6 @@ export default function MainMenu() {
                     <MiniPlayer />
 
                 </View>
-
             </ScrollView>
 
         </SafeAreaView>
