@@ -30,7 +30,7 @@ export default function MiniPlayer() {
 
         <TouchableOpacity
             style={styles.container}
-            onPress={() => router.push('/reproducer')}
+            onPress={() => router.push('../reproducer')}
             activeOpacity={0.9}
         >
 

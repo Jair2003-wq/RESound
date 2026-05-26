@@ -226,7 +226,7 @@ export default function Preferences (){
              activeOpacity={1} 
              onPressIn={() => animateScale(scaleNext, 1.1)} 
              onPressOut={() => animateScale(scaleNext, 1)}   
-             onPress={() => router.replace("/main_menu")}>
+             onPress={() => router.replace("../main_menu")}>
                 <Text style={styles.buttonText}>Continuar</Text>
             </TouchableOpacity>
          </Animated.View>

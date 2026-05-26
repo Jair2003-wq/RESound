@@ -58,7 +58,7 @@ useEffect(() => {
 
   const handleCerrarSesion = async () => {
     await supabase.auth.signOut();
-    router.push("/login");
+    router.push("../login");
   };
 
   if (!fontsLoaded) return null;
@@ -102,7 +102,7 @@ useEffect(() => {
               <Text style={styles.optionText}>Favoritos</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.option3} onPress={() => router.push("/changepassword")}>
+            <TouchableOpacity style={styles.option3} onPress={() => router.push("../changepassword")}>
               <Text style={styles.optionText}>Cambiar contraseña</Text>
             </TouchableOpacity>
 

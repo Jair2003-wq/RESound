@@ -167,7 +167,7 @@ export default function Reproducer() {
 
             <TouchableOpacity
                 style={styles.arrowButton}
-                onPress={() => router.replace('/(tabs)/main_menu')}
+                onPress={() => router.replace('../(tabs)/main_menu')}
             >
 
                 <FontAwesome6

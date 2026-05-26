@@ -206,7 +206,7 @@ export default function Register( {navigation} : any){
 
         alert("¡Cuenta creada exitosamente!");
         setMostrarModal(false);
-        router.push("/login");
+        router.push("../login");
     };
 
     // INTERPOLACIONES para que conviertan las animaciones de tiempo en rebotes y rotaciones de olas
@@ -437,7 +437,7 @@ export default function Register( {navigation} : any){
                             onPressOut={() => animateScale(scaleModalBtn, 1)}
                             onPress={() => { 
                                 confirmarCodigo(); 
-                                router.push("/login");
+                                router.push("../login");
                             }}
                                  disabled={loading}>
                                 {loading ?(

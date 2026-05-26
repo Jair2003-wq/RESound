@@ -110,7 +110,7 @@ export default function SearchScreen() {
                         }}
                         liked={false}
                         onPress={() => router.push({
-                            pathname:'/reproducer',
+                            pathname:'../reproducer',
                             params:{
                                 song:JSON.stringify(item)
                             }

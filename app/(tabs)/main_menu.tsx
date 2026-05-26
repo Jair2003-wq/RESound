@@ -364,7 +364,7 @@ export default function MainMenu() {
                                 }
 
                                 onPress={() =>
-                                    router.push('/reproducer')
+                                    router.push('../reproducer')
                                 }
                             >
 

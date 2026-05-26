@@ -72,7 +72,7 @@ export default function RecoverPassword({navigation}: any) {
             Alert.alert("Error", updateError.message);
         } else {
             Alert.alert("¡Listo!", "Contraseña actualizada exitosamente", [
-                { text: "OK", onPress: () => router.push("/login") }
+                { text: "OK", onPress: () => router.push("../login") }
             ]);
             setMostrarModal(false);
         }

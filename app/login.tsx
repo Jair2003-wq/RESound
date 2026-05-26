@@ -124,7 +124,7 @@ export default function Login( {navigation} : any){
                     .eq("id_usuario", data.user.id);
             }
             setLoading(false);
-            router.push("/preferences");
+            router.push("../preferences");
         }
     }
 
@@ -230,7 +230,7 @@ export default function Login( {navigation} : any){
                 activeOpacity={1}
                 onPressIn={() => animateScale(linkScale, 1.1)} 
                 onPressOut={() => animateScale(linkScale, 1)}   
-                onPress={() => router.push("/register")}>
+                onPress={() => router.push("../register")}>
                     <Text style={styles.linkDark}>Crear cuenta</Text>
                 </TouchableOpacity>
             </Animated.View>
