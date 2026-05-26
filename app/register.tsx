@@ -1,8 +1,10 @@
 
 import { Montserrat_400Regular, useFonts } from "@expo-google-fonts/montserrat";
 import { useState, useRef, useEffect } from "react"; // Se agregan useRef y useEffect para las animaciones
-import { ActivityIndicator, Image, Modal, StyleSheet, Text, TextInput, TouchableOpacity, View, Animated, Easing } from "react-native" // Se agregan Animated y Easing
+import { Alert,ActivityIndicator, Image, Modal, StyleSheet, Text, TextInput, TouchableOpacity, View, Animated, Easing } from "react-native" // Se agregan Animated y Easing
 import { useRouter } from "expo-router";
+import { supabase } from "./lib/supabase";
+
 import Feather from '@expo/vector-icons/Feather'; // Importación para los iconos de las mini notas del fondo
 
 export default function Register( {navigation} : any){
@@ -12,12 +14,16 @@ export default function Register( {navigation} : any){
     const[email,setEmail]=useState("");
     const[password, setPassword]=useState("");
     const[passwordConfirm,setPasswordConfirm]=useState("");
+
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const[fontsLoaded]=useFonts({
         Montserrat_400Regular
     });
     const[codigo,setCodigo]=useState("");
     const[mostratModal,setMostrarModal]=useState(false);
     const[loading,setLoading]=useState(false);
+
 
     // CONFIGURACIÓN DE ANIMACIONES DE ESCALA Y LATIDO 
     const logoTranslateY = useRef(new Animated.Value(-30)).current; 
@@ -117,31 +123,90 @@ export default function Register( {navigation} : any){
     // FIN DE BLOQUE
 
     if (!fontsLoaded) return null;
-    const handleLogin = () => {
-        if(!email || !password){
+
+    const handleLogin = async () => {
+        if(!nombre || !email || !password){
             alert("Completa los campos");
             return;
-        
         }
-        setMostrarModal(true);
-    };
-    const verificarContraseña = () =>{
-        if(!password || passwordConfirm){
-            alert("Tu contraseña no coincide")
+        if(password !== passwordConfirm){
+            alert("Tu contraseña no coincide");
             return;
         }
-    };
-    const confirmarCodigo = () => {
-            if(!codigo) {
-                alert("Ingresar el código que se envió a tu correo");
-                return;
-            }setLoading(true);
+        if(password.length < 6){
+            alert("La contraseña debe tener al menos 6 caracteres");
+            return;
+        }
 
-            setTimeout(() =>{
+        setLoading(true);
+
+        // 1. Crear usuario en Supabase Auth
+        const { data, error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+                data: { nombre: `${nombre} ${apellidos}` }
+            }
+        });
+
+        if(error){
+            setLoading(false);
+            Alert.alert("Error", error.message);
+            return;
+        }
+
+        // 2. Insertar en tabla usuarios
+        if(data.user){
+            const { error: dbError } = await supabase.from("usuarios").insert({
+                id_usuario: data.user.id,
+                nombre: `${nombre} ${apellidos}`,
+                correo: email,
+                email_verificado: false,
+            });
+
+            if(dbError){
                 setLoading(false);
-                alert("Cuenta creada exitosamente")
-                setMostrarModal(false);
-            },2000);
+                Alert.alert("Error", dbError.message);
+                return;
+            }
+        }
+
+        setLoading(false);
+        // Mostrar modal para que ingrese el código de verificación
+        setMostrarModal(true);
+    };
+
+    const confirmarCodigo = async () => {
+        if(!codigo) {
+            alert("Ingresa el código que se envió a tu correo");
+            return;
+        }
+
+        setLoading(true);
+
+        // Verificar el OTP que llegó al correo
+        const { error } = await supabase.auth.verifyOtp({
+            email,
+            token: codigo,
+            type: "signup",
+        });
+
+        setLoading(false);
+
+        if(error){
+            Alert.alert("Error", "Código incorrecto o expirado");
+            return;
+        }
+
+        // Actualizar email_verificado en la tabla usuarios
+        await supabase
+            .from("usuarios")
+            .update({ email_verificado: true })
+            .eq("correo", email);
+
+        alert("¡Cuenta creada exitosamente!");
+        setMostrarModal(false);
+        router.push("../login");
     };
 
     // INTERPOLACIONES para que conviertan las animaciones de tiempo en rebotes y rotaciones de olas
@@ -205,6 +270,47 @@ export default function Register( {navigation} : any){
                 }
              ]}
             />
+            <TextInput
+            placeholder="Nombre"
+            value={nombre}
+            onChangeText={setNombre}
+            style={styles.input}
+            />
+             <TextInput
+            placeholder="Apellidos"
+            value={apellidos}
+            onChangeText={setApellidos}
+            style={styles.input}
+            />
+            <TextInput
+            placeholder="Correo"
+            value={email}
+            onChangeText={setEmail}
+            style={styles.input}
+            autoCapitalize="none"
+            keyboardType="email-address"
+            />
+            <TextInput
+            placeholder="Contraseña"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            style={styles.input}
+            />
+            <TextInput
+            placeholder="Confirmar contraseña"
+            value={passwordConfirm}
+            onChangeText={setPasswordConfirm}
+            secureTextEntry
+            style={styles.input}
+            />
+            <TouchableOpacity style={styles.button} onPress={handleLogin} disabled={loading}>
+                {loading ? (
+                    <ActivityIndicator color="white"/>
+                ) : (
+                    <Text style={styles.buttonText}>Crear usuario</Text>
+                )}
+            </TouchableOpacity>
             
             {/* Input Nombre con animación de escala */}
             <Animated.View style={{ transform: [{ scale: scaleNombre }] }}>
@@ -280,7 +386,7 @@ export default function Register( {navigation} : any){
                 activeOpacity={1}
                 onPressIn={() => animateScale(scaleButton, 1.1)}
                 onPressOut={() => animateScale(scaleButton, 1)}
-                onPress={()=>{handleLogin();verificarContraseña();}}>
+                onPress={()=>{handleLogin()}}>
                     <Text style={styles.buttonText}>Crear usuario</Text>
                 </TouchableOpacity>
             </Animated.View>
@@ -291,6 +397,23 @@ export default function Register( {navigation} : any){
                         <Text style={[styles.modalTitle, { color: '#ffffff' }]}>
                             Ingresa el código de confirmation
                         </Text>
+                        <TextInput
+                        placeholder="Código"
+                        value={codigo}
+                        onChangeText={setCodigo}
+                        style={styles.input}
+                        keyboardType="number-pad"
+                        />
+                        <TouchableOpacity 
+                            style={styles.button} 
+                            onPress={confirmarCodigo}
+                            disabled={loading}>
+                            {loading ?(
+                                <ActivityIndicator color="blue"/>
+                            ): (
+                                <Text style={styles.buttonText}>Confirmar</Text>
+                            )}
+                        </TouchableOpacity>
                         
                         {/* Input del Modal con animación de escala */}
                         <Animated.View style={{ transform: [{ scale: scaleModalInput }] }}>
@@ -314,7 +437,7 @@ export default function Register( {navigation} : any){
                             onPressOut={() => animateScale(scaleModalBtn, 1)}
                             onPress={() => { 
                                 confirmarCodigo(); 
-                                router.push("/login");
+                                router.push("../login");
                             }}
                                  disabled={loading}>
                                 {loading ?(
@@ -333,8 +456,8 @@ export default function Register( {navigation} : any){
             </Modal>
         </View>
     );
-
 }
+
 
 const styles = StyleSheet.create({
     container: {
@@ -384,7 +507,6 @@ const styles = StyleSheet.create({
         width: 160, // Agrandado a 160 
         height: 160, // Agrandado a 160 
         marginBottom: 30,
-
     },
     title: {
         fontSize:20,
@@ -446,5 +568,18 @@ const styles = StyleSheet.create({
         marginBottom: 15,
         fontFamily: "Montserrat_400Regular",
         textAlign: "center"
+    },
+    eye1:{
+      position:'absolute',
+      top:8,
+      left:260,
+
+    },
+    eye2:{
+      position:'absolute',
+      top:8,
+      left:260,
+
+
     },
 })

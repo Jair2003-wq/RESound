@@ -1,4 +1,6 @@
 import { Montserrat_400Regular, useFonts } from "@expo-google-fonts/montserrat";
+import { useLocalSearchParams } from "expo-router";
+
 import {
     Animated,
     Easing,
@@ -10,78 +12,111 @@ import {
 } from "react-native";
 
 import Slider from "@react-native-community/slider";
-import { Audio } from "expo-av";
+
 import Entypo from '@expo/vector-icons/Entypo';
-import { useEffect, useRef, useState } from "react";
-import Feather from "@expo/vector-icons/Feather";
+
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
+
+import { useEffect, useRef } from "react";
+
 import { useRouter } from "expo-router";
 
+import { usePlayer } from "@/components/context/playercontext";
+
+import { supabase } from "../lib/supabase";
+
 export default function Reproducer() {
-    const router=useRouter();
 
-    const [sound, setSound] = useState<Audio.Sound | null>(null);
+    const router = useRouter();
 
-    const [isPlaying, setIsPlaying] = useState(false);
+    const params = useLocalSearchParams();
 
-    const [position, setPosition] = useState(0);
+    const {
+        sound,
+        isPlaying,
+        position,
+        duration,
+        loadAudio,
+        togglePlay,
 
-    const [duration, setDuration] = useState(1);
+        songs,
+        setSongs,
+
+        currentIndex,
+        setCurrentIndex,
+
+        nextSong,
+        previousSong,
+
+        currentSong,
+        setCurrentSong
+
+    } = usePlayer();
 
     const animation = useRef(new Animated.Value(300)).current;
 
     useEffect(() => {
 
-        loadAudio();
+        if (params.song) {
 
-        startAnimation();
+            const parsedSong = JSON.parse(params.song as string);
 
-        return () => {
-            if (sound) {
-                sound.unloadAsync();
-            }
-        };
+            setCurrentSong(parsedSong);
 
-    }, []);
-
-    async function loadAudio() {
-
-        const { sound } = await Audio.Sound.createAsync(
-            require("../../assets/music/Drake - shabang.mp3"),
-            { shouldPlay: false }
-        );
-
-        setSound(sound);
-
-        sound.setOnPlaybackStatusUpdate((status: any) => {
-
-            if (status.isLoaded) {
-
-                setPosition(status.positionMillis);
-
-                setDuration(status.durationMillis || 1);
-
-            }
-
-        });
-
-    }
-
-    async function togglePlay() {
-
-        if (!sound) return;
-
-        if (isPlaying) {
-
-            await sound.pauseAsync();
-
-        } else {
-
-            await sound.playAsync();
+            loadAudio(parsedSong.archivo_url, parsedSong);
 
         }
 
-        setIsPlaying(!isPlaying);
+        startAnimation();
+
+    }, []);
+
+    useEffect(() => {
+
+        getSong();
+
+    }, []);
+
+    async function getSong() {
+
+        try {
+
+            const { data, error } = await supabase
+                .from("canciones")
+                .select("*");
+
+            console.log(data);
+
+            if (error) {
+
+                console.log(error);
+
+                return;
+
+            }
+
+            if (data && data.length > 0) {
+
+                setSongs(data);
+
+                const index = data.findIndex(
+                    (item) =>
+                        item.id_cancion === currentSong?.id_cancion
+                );
+
+                if (index !== -1) {
+
+                    setCurrentIndex(index);
+
+                }
+
+            }
+
+        } catch (error) {
+
+            console.log(error);
+
+        }
 
     }
 
@@ -129,12 +164,24 @@ export default function Reproducer() {
     return (
 
         <View style={styles.container}>
-            <TouchableOpacity style={styles.arrowButton} onPress={() => router.push('/main_menu')}>
-                <FontAwesome6 name="circle-arrow-left" size={24} color="black" />
+
+            <TouchableOpacity
+                style={styles.arrowButton}
+                onPress={() => router.replace('../(tabs)/main_menu')}
+            >
+
+                <FontAwesome6
+                    name="circle-arrow-left"
+                    size={24}
+                    color="black"
+                />
+
             </TouchableOpacity>
 
             <Image
-                source={require("@/assets/images/imagen_cancion.png")}
+                source={{
+                    uri: currentSong?.portada_url
+                }}
                 style={styles.cancion}
             />
 
@@ -148,7 +195,7 @@ export default function Reproducer() {
                         }
                     ]}
                 >
-                    uwu ft. uwu
+                    {currentSong?.titulo}
                 </Animated.Text>
 
             </View>
@@ -165,50 +212,62 @@ export default function Reproducer() {
             />
 
             <View style={styles.timeContainer}>
+
                 <Text>{formatTime(position)}</Text>
+
                 <Text>{formatTime(duration)}</Text>
+
             </View>
 
             <View style={styles.controls}>
 
-                <TouchableOpacity>
+                <TouchableOpacity
+                    onPress={previousSong}
+                >
+
                     <Entypo
                         name="controller-jump-to-start"
                         size={30}
                         color="black"
                     />
+
                 </TouchableOpacity>
 
                 <TouchableOpacity
                     style={styles.playButton}
                     onPress={togglePlay}
                 >
+
                     <Entypo
-                        name={isPlaying ? "controller-paus" : "controller-play"}
+                        name={
+                            isPlaying
+                                ? "controller-paus"
+                                : "controller-play"
+                        }
                         size={35}
                         color="black"
                     />
+
                 </TouchableOpacity>
 
-                <TouchableOpacity>
+                <TouchableOpacity
+                    onPress={nextSong}
+                >
+
                     <Entypo
                         name="controller-next"
                         size={30}
                         color="black"
                     />
+
                 </TouchableOpacity>
 
             </View>
 
-            <TouchableOpacity style={styles.buttonAsist}>
-                <Image
-                    style={styles.asistIcon}
-                    source={require("@/assets/images/logonegro.png")}
-                />
-            </TouchableOpacity>
-
         </View>
+
     )
+
 }
 
 const styles = StyleSheet.create({
@@ -218,18 +277,19 @@ const styles = StyleSheet.create({
         backgroundColor: "#fff",
         alignItems: "center",
     },
-    arrowButton:{
-        position:'absolute',
-        top:50,
-        left:50,
 
+    arrowButton: {
+        position: 'absolute',
+        top: 50,
+        left: 50,
     },
 
     cancion: {
-        width: 150,
-        height: 150,
+        width: 220,
+        height: 220,
         borderRadius: 20,
-        marginTop: 200,
+        marginTop: 170,
+        backgroundColor: "#ddd"
     },
 
     textContainer: {
@@ -271,24 +331,6 @@ const styles = StyleSheet.create({
         alignItems: "center",
         justifyContent: "center",
         borderWidth: 0,
-    },
-
-    buttonAsist: {
-        position: 'absolute',
-        top: 550,
-        right: 110,
-        width: 150,
-        height: 150,
-        borderRadius: 75,
-        borderWidth: 2,
-        alignItems: 'center',
-        justifyContent: 'center'
-    },
-
-    asistIcon: {
-        width: 50,
-        height: 50,
-        resizeMode: "contain",
     },
 
 });
