@@ -1,9 +1,10 @@
 import { Montserrat_400Regular, useFonts } from "@expo-google-fonts/montserrat";
 import { Image, StyleSheet, Text, TouchableOpacity, View, Animated, Easing, ScrollView, SafeAreaView } from "react-native"; 
 import { useRouter } from "expo-router";
-import { useRef, useEffect } from "react"; // Se agrega useEffect para controlar el bucle del del fondo musical
+import { useRef, useEffect } from "react";
 import Feather from '@expo/vector-icons/Feather';
 import MiniPlayer from "@/components/ui/miniplayer";
+import Profile from "@/components/profile";
 
 export default function MainMenu (navigation : any){
     const router=useRouter();
@@ -12,7 +13,6 @@ export default function MainMenu (navigation : any){
         Montserrat_400Regular
     });
 
-    // MANTIENE LAS ANIMACIONES DE ESCALA PARA CADA BOTÓN MÓDULO
     const scaleArtist = useRef(new Animated.Value(1)).current;
     const scaleGenero = useRef(new Animated.Value(1)).current;
     const scaleMusic = useRef(new Animated.Value(1)).current;
@@ -26,9 +26,7 @@ export default function MainMenu (navigation : any){
             useNativeDriver: true,
         }).start();
     };
-    // -----------------------------------------------------------------
 
-    // ANIMACIONES PARA LAS NOTAS FLOTANTES Y LAS OLAS DEE ABAJO
     const noteAnim1 = useRef(new Animated.Value(0)).current;
     const noteAnim2 = useRef(new Animated.Value(0)).current;
     const noteAnim3 = useRef(new Animated.Value(0)).current;
@@ -48,10 +46,8 @@ export default function MainMenu (navigation : any){
 
     const waveAnim1 = useRef(new Animated.Value(0)).current;
     const waveAnim2 = useRef(new Animated.Value(0)).current;
-    // -----------------------------------------------------------------------------------
 
     useEffect(() => {
-        // ACTIVACIÓN DE LOS TEMPORIZADORES DE FLUJO DE OLAS Y LLUVIA MUSICAL
         const startFloating = (value: Animated.Value, duration: number) => {
             Animated.loop(
                 Animated.sequence([
@@ -76,20 +72,16 @@ export default function MainMenu (navigation : any){
         startFloating(noteAnim7, 4500);
         startFloating(noteAnim8, 3100);
         startFloating(noteAnim9, 4900);
-        
         startFloating(noteAnim11, 4100);
         startFloating(noteAnim12, 3300);
         startFloating(noteAnim13, 4700);
         startFloating(noteAnim14, 3900);
         startFloating(noteAnim15, 5300);
         startFloating(noteAnim16, 2900);
-
-        // Tiempos y animación
         startWaves(waveAnim1, 14000); 
         startWaves(waveAnim2, 10000); 
     }, []);
 
-    // Convierte los tiempos en desplazamientos y rotaciones fluidas
     const float1 = noteAnim1.interpolate({ inputRange: [0, 1], outputRange: [0, -40] });
     const float2 = noteAnim2.interpolate({ inputRange: [0, 1], outputRange: [0, 50] });
     const float3 = noteAnim3.interpolate({ inputRange: [0, 1], outputRange: [0, -60] });
@@ -99,7 +91,6 @@ export default function MainMenu (navigation : any){
     const float7 = noteAnim7.interpolate({ inputRange: [0, 1], outputRange: [0, -45] });
     const float8 = noteAnim8.interpolate({ inputRange: [0, 1], outputRange: [0, 55] });
     const float9 = noteAnim9.interpolate({ inputRange: [0, 1], outputRange: [0, -35] });
-    
     const float11 = noteAnim11.interpolate({ inputRange: [0, 1], outputRange: [0, -50] });
     const float12 = noteAnim12.interpolate({ inputRange: [0, 1], outputRange: [0, 45] });
     const float13 = noteAnim13.interpolate({ inputRange: [0, 1], outputRange: [0, -40] });
@@ -107,18 +98,16 @@ export default function MainMenu (navigation : any){
     const float15 = noteAnim15.interpolate({ inputRange: [0, 1], outputRange: [0, -30] });
     const float16 = noteAnim16.interpolate({ inputRange: [0, 1], outputRange: [0, 50] });
 
-    // rotación de 360 grados limpia
     const spinWave1 = waveAnim1.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
     const spinWave2 = waveAnim2.interpolate({ inputRange: [0, 1], outputRange: ['360deg', '0deg'] });
 
     if (!fontsLoaded) return null;
+
     return (
         <SafeAreaView style={{ flex: 1, backgroundColor: '#0a0914' }}>
-            {/* CAPA DE FONDO OSCURO CON NOTAS EN TODOS LADOS Y OLAS */}
             <View style={StyleSheet.absoluteFillObject}>
                 <View style={styles.darkBackground} />
                 
-                {/* Lluvia de Notas altas */}
                 <Animated.View style={[styles.floatingNote, { top: 70, left: 35, transform: [{ translateY: float1 }] }]}>
                     <Feather name="music" size={26} color="rgba(227, 47, 236, 0.35)" />
                 </Animated.View>
@@ -128,8 +117,6 @@ export default function MainMenu (navigation : any){
                 <Animated.View style={[styles.floatingNote, { top: 110, right: 40, transform: [{ translateY: float3 }] }]}>
                     <Feather name="music" size={32} color="rgba(227, 47, 236, 0.4)" />
                 </Animated.View>
-
-                {/* Notas flotantes donde esta medio/alta */}
                 <Animated.View style={[styles.floatingNote, { top: 180, left: 70, transform: [{ translateY: float2 }] }]}>
                     <Feather name="music" size={20} color="rgba(108, 47, 235, 0.3)" />
                 </Animated.View>
@@ -139,8 +126,6 @@ export default function MainMenu (navigation : any){
                 <Animated.View style={[styles.floatingNote, { top: 220, right: 80, transform: [{ translateY: float4 }] }]}>
                     <Feather name="music" size={22} color="rgba(108, 47, 235, 0.3)" />
                 </Animated.View>
-
-                {/* notas repartidas en huecos vacios para que se vea lleno */}
                 <Animated.View style={[styles.floatingNote, { top: 290, left: 30, transform: [{ translateY: float7 }] }]}>
                     <Feather name="music" size={22} color="rgba(227, 47, 236, 0.3)" />
                 </Animated.View>
@@ -150,8 +135,6 @@ export default function MainMenu (navigation : any){
                 <Animated.View style={[styles.floatingNote, { top: 380, right: 35, transform: [{ translateY: float8 }] }]}>
                     <Feather name="music" size={25} color="rgba(108, 47, 235, 0.28)" />
                 </Animated.View>
-
-                {/* Notas EXTRAS PUESTAS por todo el espacio vacio */}
                 <Animated.View style={[styles.floatingNote, { top: 460, left: 40, transform: [{ translateY: float13 }] }]}>
                     <Feather name="music" size={24} color="rgba(227, 47, 236, 0.28)" />
                 </Animated.View>
@@ -162,22 +145,21 @@ export default function MainMenu (navigation : any){
                     <Feather name="music" size={22} color="rgba(227, 47, 236, 0.25)" />
                 </Animated.View>
 
-                {/* SATELLITE DE OLAS FLUIDAS EN LA PARTE de ARRIBA DE LA PANTALLA */}
                 <View style={styles.waveContainer}>
-                    <Animated.View style={[styles.waveBack, { transform: [{ rotate: spinWave1 }] }]}/ >
+                    <Animated.View style={[styles.waveBack, { transform: [{ rotate: spinWave1 }] }]} />
                     <Animated.View style={[styles.waveFront, { transform: [{ rotate: spinWave2 }] }]} />
                 </View>
             </View>
-            {/* -------------------------------------------------------------------------------------- */}
+
+            {/* Componente Profile en esquina superior derecha */}
+            <Profile />
 
             <ScrollView contentContainerStyle={styles.container}>
-                
                 <View style={styles.headerContainer}>
                     <Text style={styles.title}>Hola a todos gente de youtube</Text>
                 </View>
                 
                 <View style={styles.menuWrapper}>
-                    {/* Contenedor en fila con espacio que es justa */}
                     <View style={styles.rowContainer}>
                         <Animated.View style={{ transform: [{ scale: scaleArtist }] }}>
                             <TouchableOpacity 
@@ -236,50 +218,16 @@ export default function MainMenu (navigation : any){
                         </TouchableOpacity>
                     </Animated.View>
                 </View>
-
             </ScrollView>
+
+            <MiniPlayer />
         </SafeAreaView>
     );
-        
-    return(
-        <View>
-
-            <Text style={styles.title}>Hola uwu</Text>
-            <TouchableOpacity style={styles.buttonArtist} onPress={()=>router.push("/reproducer")}>
-                <Image
-                source={require("@/assets/images/paleta.png")}
-                style={styles.artistIcon}
-                />
-                <Text style={styles.text}>Artista</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.buttonGenero}>
-                <Image
-                source={require("@/assets/images/genero.png")}
-                style={styles.generoIcon}
-                />
-                <Text style={styles.text}>Género</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.buttonMusic}>
-                <Image
-                source={require("@/assets/images/musica.png")}
-                style={styles.musicIcon}
-                />
-                <Text style={styles.text}>Canción</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.buttonAsist}>
-                <Image
-                source={require("@/assets/images/logonegro.png")}
-                style={styles.asistIcon}
-                />
-            </TouchableOpacity>
-        </View>
-    )
-       
 } 
 
 const styles=StyleSheet.create({
     container:{
-        backgroundColor:'transparent', // fondo trasparente
+        backgroundColor:'transparent',
         flexGrow: 1,               
         justifyContent: 'center',  
         alignItems:'center',
@@ -287,7 +235,6 @@ const styles=StyleSheet.create({
         paddingTop: 60,            
         paddingBottom: 110,        
     },
-    // CAPAS DE ESTILOS PARA ENTORNO OSCURO, LLUVIA Y ANIMACIÓN DE OLAS INFERIORES
     darkBackground: {
         ...StyleSheet.absoluteFillObject,
         backgroundColor: '#0a0914', 
@@ -302,7 +249,6 @@ const styles=StyleSheet.create({
         height: 450,
         alignItems: 'center',
     },
-    // radios de las olas
     waveBack: {
         position: 'absolute',
         width: 610,
@@ -325,7 +271,6 @@ const styles=StyleSheet.create({
         backgroundColor: 'rgba(227, 47, 236, 0.25)', 
         bottom: -15,
     },
-    // ----------------------------------------------------------------------------------------
     headerContainer: {
         width: '100%',
         alignItems: 'center',
@@ -335,7 +280,7 @@ const styles=StyleSheet.create({
         fontSize:24,
         fontFamily:"Montserrat_400Regular",
         textAlign:'center',
-        color: '#ffffff', // titulo color blanco
+        color: '#ffffff',
     },
     menuWrapper: {
         width: '100%',
@@ -356,7 +301,7 @@ const styles=StyleSheet.create({
         borderWidth:1,
         borderColor: '#e32fec', 
         borderRadius: 20,       
-        backgroundColor: 'rgba(255, 255, 255, 0.04)', // fondo trasparente
+        backgroundColor: 'rgba(255, 255, 255, 0.04)',
         alignItems:'center',
         justifyContent:'center',
         elevation: 3,
@@ -374,7 +319,7 @@ const styles=StyleSheet.create({
         fontSize:24,
         fontFamily:"Montserrat_400Regular",
         marginTop: 5,
-        color: '#ffffff', // texto blanco
+        color: '#ffffff',
     },
     buttonGenero:{
         width:150,
@@ -382,7 +327,7 @@ const styles=StyleSheet.create({
         borderWidth:1,
         borderColor: '#e32fec',
         borderRadius: 20,
-        backgroundColor: 'rgba(255, 255, 255, 0.04)', // fondo trasparente
+        backgroundColor: 'rgba(255, 255, 255, 0.04)',
         alignItems:'center',
         justifyContent:'center',
         elevation: 3,
@@ -402,7 +347,7 @@ const styles=StyleSheet.create({
         borderWidth:1,
         borderColor: '#e32fec',
         borderRadius: 20,
-        backgroundColor: 'rgba(255, 255, 255, 0.04)', // fondo trasparente
+        backgroundColor: 'rgba(255, 255, 255, 0.04)',
         alignItems:'center',
         justifyContent:'center',
         marginBottom: 35,     
@@ -423,7 +368,7 @@ const styles=StyleSheet.create({
         borderRadius:70,       
         borderWidth:2,
         borderColor: '#e32fec',
-        backgroundColor: 'rgba(255, 255, 255, 0.04)', // fondo como trasparente
+        backgroundColor: 'rgba(255, 255, 255, 0.04)',
         alignItems:'center',
         justifyContent:'center',
         elevation: 4,
@@ -436,6 +381,6 @@ const styles=StyleSheet.create({
         width:70,
         height:70,
         resizeMode:'contain',
-        tintColor: '#ffffff', // Cambia el logo negro a blanco para que se vea
+        tintColor: '#ffffff',
     },
 })
