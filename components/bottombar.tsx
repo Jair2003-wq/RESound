@@ -9,6 +9,7 @@ export default function BottomBar(){
     const insets = useSafeAreaInsets(); 
     const router=useRouter();
 
+
     // CONFIGURACIÓN DE ANIMACIONES
     
     // Crear valores animados para la escala de cada botón empiezan en 1 = tamaño normal
@@ -61,7 +62,7 @@ export default function BottomBar(){
                 activeOpacity={1} 
                 onPressIn={onPressInSearch}   
                 onPressOut={onPressOutSearch} 
-                onPress={()=> router.push('/search')}
+                onPress={()=> router.push('../search')}
             >
                 <Animated.View style={{ transform: [{ scale: scaleSearch }] }}>
                     <Feather name='search' size={28}></Feather>

@@ -361,6 +361,7 @@ const styles = StyleSheet.create({
         fontFamily:"Montserrat_400Regular",
         position:'absolute',
         top: 590, 
+
         alignSelf:'center',
     }
 })
