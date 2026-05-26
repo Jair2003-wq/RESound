@@ -2,7 +2,7 @@ import { Montserrat_400Regular, useFonts } from "@expo-google-fonts/montserrat";
 import Feather from "@expo/vector-icons/Feather";
 import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Animated, Dimensions, Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Animated, Dimensions, Image, Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { supabase } from "../app/lib/supabase";
 
 const WIDTH = Dimensions.get('window').width;
@@ -13,23 +13,31 @@ export default function Profile() {
   const [fontsLoaded] = useFonts({ Montserrat_400Regular });
   const [nombre, setNombre] = useState("Usuario");
   const [correo, setCorreo] = useState("");
+  const [fotoPerfil, setFotoPerfil] = useState<string | null>(null);
 
   const slideAnim = useRef(new Animated.Value(WIDTH)).current;
 
-  useEffect(() => {
+useEffect(() => {
     const getUserData = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (session?.user) {
         setCorreo(session.user.email || "");
         const { data } = await supabase
           .from("usuarios")
-          .select("nombre")
+          .select("nombre, foto_perfil")
           .eq("id_usuario", session.user.id)
           .single();
         if (data?.nombre) setNombre(data.nombre);
+        if (data?.foto_perfil) setFotoPerfil(`${data.foto_perfil}?t=${Date.now()}`);
       }
     };
+
+    // Cargar al montar
     getUserData();
+
+    // Recargar cada vez que el componente se hace visible
+    const interval = setInterval(getUserData, 3000);
+    return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
@@ -58,7 +66,11 @@ export default function Profile() {
   return (
     <View style={styles.container}>
       <TouchableOpacity style={styles.perfil} onPress={() => setVisible(true)}>
-        <Feather name='user' size={28} color='black' />
+        {fotoPerfil ? (
+          <Image source={{ uri: fotoPerfil }} style={styles.perfilImg} />
+        ) : (
+          <Feather name='user' size={28} color='black' />
+        )}
       </TouchableOpacity>
 
       <Modal transparent={true} visible={visible} animationType="none">
@@ -69,7 +81,11 @@ export default function Profile() {
             <View style={styles.profileSection}>
               <View style={styles.avatarRow}>
                 <View style={styles.avatar}>
-                  <Feather name="user" size={35} color="black" />
+                  {fotoPerfil ? (
+                    <Image source={{ uri: fotoPerfil }} style={styles.avatarImg} />
+                  ) : (
+                    <Feather name="user" size={35} color="black" />
+                  )}
                 </View>
                 <View style={styles.userInfo}>
                   <Text style={styles.name} numberOfLines={2}>{nombre}</Text>
@@ -78,7 +94,7 @@ export default function Profile() {
               </View>
             </View>
 
-            <TouchableOpacity style={styles.option1}>
+            <TouchableOpacity style={styles.option1} onPress={() => { setVisible(false); router.push("/editprofile" as any); }}>
               <Text style={styles.optionText}>Editar perfil</Text>
             </TouchableOpacity>
 
@@ -116,6 +132,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
+    overflow: 'hidden',
+  },
+  perfilImg: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
   },
   overlay: {
     flex: 1,
@@ -149,6 +171,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#EEE',
     justifyContent: 'center',
     alignItems: 'center',
+    overflow: 'hidden',
+  },
+  avatarImg: {
+    width: 70,
+    height: 70,
+    borderRadius: 35,
   },
   userInfo: {
     flex: 1,

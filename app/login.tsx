@@ -107,14 +107,23 @@ export default function Login( {navigation} : any){
             return;
         }
         setLoading(true);
-        const { error } = await supabase.auth.signInWithPassword({
+        const { data, error } = await supabase.auth.signInWithPassword({
             email,
             password,
         });
-        setLoading(false);
+        
         if(error){
+            setLoading(false);
             Alert.alert("Error", error.message);
         } else {
+            // Actualizar ultimo_login
+            if(data.user) {
+                await supabase
+                    .from("usuarios")
+                    .update({ ultimo_login: new Date().toISOString() })
+                    .eq("id_usuario", data.user.id);
+            }
+            setLoading(false);
             router.push("/preferences");
         }
     }
