@@ -1,9 +1,9 @@
 
 import { Montserrat_400Regular, useFonts } from "@expo-google-fonts/montserrat";
-import { useState, useRef, useEffect } from "react"; // Se agregan useRef y useEffect para las animaciones
-import { ActivityIndicator, Image, Modal, StyleSheet, Text, TextInput, TouchableOpacity, View, Animated, Easing } from "react-native" // Se agregan Animated y Easing
-import { useRouter } from "expo-router";
 import Feather from '@expo/vector-icons/Feather'; // Importación para los iconos de las mini notas del fondo
+import { useRouter } from "expo-router";
+import { useEffect, useRef, useState } from "react"; // Se agregan useRef y useEffect para las animaciones
+import { ActivityIndicator, Animated, Easing, Modal, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native"; // Se agregan Animated y Easing
 
 export default function Register( {navigation} : any){
     const router=useRouter();
@@ -12,6 +12,9 @@ export default function Register( {navigation} : any){
     const[email,setEmail]=useState("");
     const[password, setPassword]=useState("");
     const[passwordConfirm,setPasswordConfirm]=useState("");
+
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const[fontsLoaded]=useFonts({
         Montserrat_400Regular
     });
@@ -252,25 +255,44 @@ export default function Register( {navigation} : any){
                 placeholderTextColor="rgba(255,255,255,0.4)" 
                 value={password}
                 onChangeText={setPassword}
-                secureTextEntry
+                secureTextEntry={!showPassword}
                 onFocus={() => animateScale(scalePassword, 1.05)}
                 onBlur={() => animateScale(scalePassword, 1)}
                 style={[styles.input, styles.inputDark]} 
                 />
+                <TouchableOpacity
+                style={styles.eye1}
+                onPressIn={()=>setShowPassword(true)}
+                onPressOut={()=>setShowPassword(false)}
+            
+                >
+                <Feather
+                name="eye" size={22} color={'white'}></Feather>
+                </TouchableOpacity>
             </Animated.View>
+            
+            
+            
 
             {/* Input Confirmar Contraseña con animación de escala */}
             <Animated.View style={{ transform: [{ scale: scaleConfirm }] }}>
                 <TextInput
-                placeholder="Confirmar constraseña"
+                placeholder="Confirmar contraseña"
                 placeholderTextColor="rgba(255,255,255,0.4)" 
                 value={passwordConfirm}
                 onChangeText={setPasswordConfirm}
-                secureTextEntry
+                secureTextEntry={!showConfirmPassword}
                 onFocus={() => animateScale(scaleConfirm, 1.05)}
                 onBlur={() => animateScale(scaleConfirm, 1)}
                 style={[styles.input, styles.inputDark]} 
                 />
+                <TouchableOpacity
+                style={styles.eye2}
+                onPressIn={()=>setShowConfirmPassword(true)}
+                onPressOut={()=>setShowConfirmPassword(false)}>
+                  <Feather
+                  name="eye" size={22} color={'white'}></Feather>
+                </TouchableOpacity>
             </Animated.View>
 
             {/* Botón Crear Usuario con animación de escala a 1.1 y sin parpadeo */}
@@ -379,6 +401,24 @@ const styles = StyleSheet.create({
         borderColor: 'rgba(255, 255, 255, 0.18)',   // Cristal fino transparente
         color: '#ffffff',                             // Texto del usuario en blanco
     },
+    passwordContainer:{
+    width:250,
+    height:40,
+    borderWidth:1,
+    borderColor:'rgba(255,255,255,0.18)',
+    borderRadius:8,
+    marginBottom:10,
+    paddingHorizontal:10,
+    flexDirection:'row',
+    alignItems:'center',
+    backgroundColor:'rgba(255, 255, 255, 0.04)',
+    },
+
+    passwordInput:{
+    flex:1,
+    color:'#ffffff',
+    fontFamily:"Montserrat_400Regular",
+    },
     // ------------------------------------------------------------------------------------
     logo: {
         width: 160, // Agrandado a 160 
@@ -446,5 +486,18 @@ const styles = StyleSheet.create({
         marginBottom: 15,
         fontFamily: "Montserrat_400Regular",
         textAlign: "center"
+    },
+    eye1:{
+      position:'absolute',
+      top:8,
+      left:260,
+
+    },
+    eye2:{
+      position:'absolute',
+      top:8,
+      left:260,
+
+
     },
 })

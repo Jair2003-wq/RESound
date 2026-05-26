@@ -209,7 +209,7 @@ export default function Login( {navigation} : any){
                 activeOpacity={1}
                 onPressIn={() => animateScale(buttonScale, 1.1)}
                 onPressOut={() => animateScale(buttonScale, 1)}
-                onPress={()=>{router.push("/preferences"); handleLogin();}}>
+                onPress={()=>{router.replace("/preferences"); handleLogin();}}>
                     <Text style={styles.buttonText}>Entrar</Text>
                 </TouchableOpacity>
             </Animated.View>
