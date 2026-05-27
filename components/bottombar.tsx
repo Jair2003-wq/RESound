@@ -3,11 +3,12 @@ import { useRef } from 'react'; // useRef para mantener las referencias de las a
 import Feather from '@expo/vector-icons/Feather'
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from 'react-native-safe-area-context'; 
-
-const router=useRouter();
+import AntDesign from '@expo/vector-icons/AntDesign'
 
 export default function BottomBar(){
     const insets = useSafeAreaInsets(); 
+    const router=useRouter();
+
 
     // CONFIGURACIÓN DE ANIMACIONES
     
@@ -61,6 +62,7 @@ export default function BottomBar(){
                 activeOpacity={1} 
                 onPressIn={onPressInSearch}   
                 onPressOut={onPressOutSearch} 
+                onPress={()=> router.push('../search')}
             >
                 <Animated.View style={{ transform: [{ scale: scaleSearch }] }}>
                     <Feather name='search' size={28}></Feather>
@@ -91,7 +93,7 @@ const styles=StyleSheet.create({
         left:20,   
         right:20,  
         height:60, 
-        backgroundColor:'#73d5f9',
+        backgroundColor:'#bd8ceb',
         borderRadius:20, 
 
         flexDirection:'row',

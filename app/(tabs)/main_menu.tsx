@@ -1,17 +1,19 @@
+import 'react-native-url-polyfill/auto';
 import { Montserrat_400Regular, useFonts } from "@expo-google-fonts/montserrat";
-import { Image, StyleSheet, Text, TouchableOpacity, View, Animated, Easing, ScrollView, SafeAreaView } from "react-native"; 
 import { useRouter } from "expo-router";
-import { useRef, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Animated, Easing, Image, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import Feather from '@expo/vector-icons/Feather';
 import MiniPlayer from "@/components/ui/miniplayer";
 import Profile from "@/components/profile";
+import { Audio } from "expo-av";
 
-export default function MainMenu (navigation : any){
-    const router=useRouter();
-
-    const[fontsLoaded]=useFonts({
-        Montserrat_400Regular
-    });
+export default function MainMenu() {
+    const router = useRouter();
+    const [recognizedText, setRecognizedText] = useState("");
+    const [recording, setRecording] = useState<any>(null);
+    const [isRecording, setIsRecording] = useState(false);
+    const [fontsLoaded] = useFonts({ Montserrat_400Regular });
 
     const scaleArtist = useRef(new Animated.Value(1)).current;
     const scaleGenero = useRef(new Animated.Value(1)).current;
@@ -20,10 +22,7 @@ export default function MainMenu (navigation : any){
 
     const animateScale = (animatedValue: Animated.Value, toValue: number) => {
         Animated.timing(animatedValue, {
-            toValue: toValue,
-            duration: 150,
-            easing: Easing.out(Easing.quad),
-            useNativeDriver: true,
+            toValue, duration: 150, easing: Easing.out(Easing.quad), useNativeDriver: true,
         }).start();
     };
 
@@ -36,14 +35,12 @@ export default function MainMenu (navigation : any){
     const noteAnim7 = useRef(new Animated.Value(0)).current;
     const noteAnim8 = useRef(new Animated.Value(0)).current;
     const noteAnim9 = useRef(new Animated.Value(0)).current;
-
     const noteAnim11 = useRef(new Animated.Value(0)).current;
     const noteAnim12 = useRef(new Animated.Value(0)).current;
     const noteAnim13 = useRef(new Animated.Value(0)).current;
     const noteAnim14 = useRef(new Animated.Value(0)).current;
     const noteAnim15 = useRef(new Animated.Value(0)).current;
     const noteAnim16 = useRef(new Animated.Value(0)).current;
-
     const waveAnim1 = useRef(new Animated.Value(0)).current;
     const waveAnim2 = useRef(new Animated.Value(0)).current;
 
@@ -51,15 +48,15 @@ export default function MainMenu (navigation : any){
         const startFloating = (value: Animated.Value, duration: number) => {
             Animated.loop(
                 Animated.sequence([
-                    Animated.timing(value, { toValue: 1, duration: duration, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
-                    Animated.timing(value, { toValue: 0, duration: duration, easing: Easing.inOut(Easing.ease), useNativeDriver: true })
+                    Animated.timing(value, { toValue: 1, duration, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+                    Animated.timing(value, { toValue: 0, duration, easing: Easing.inOut(Easing.ease), useNativeDriver: true })
                 ])
             ).start();
         };
 
         const startWaves = (value: Animated.Value, duration: number) => {
             Animated.loop(
-                Animated.timing(value, { toValue: 1, duration: duration, easing: Easing.linear, useNativeDriver: true })
+                Animated.timing(value, { toValue: 1, duration, easing: Easing.linear, useNativeDriver: true })
             ).start();
         };
 
@@ -78,9 +75,46 @@ export default function MainMenu (navigation : any){
         startFloating(noteAnim14, 3900);
         startFloating(noteAnim15, 5300);
         startFloating(noteAnim16, 2900);
-        startWaves(waveAnim1, 14000); 
-        startWaves(waveAnim2, 10000); 
+        startWaves(waveAnim1, 14000);
+        startWaves(waveAnim2, 10000);
     }, []);
+
+    async function startRecording() {
+        try {
+            const permission = await Audio.requestPermissionsAsync();
+            if (!permission.granted) { console.log("Sin permisos"); return; }
+            await Audio.setAudioModeAsync({ allowsRecordingIOS: true, playsInSilentModeIOS: true });
+            const { recording } = await Audio.Recording.createAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
+            setRecording(recording);
+            setIsRecording(true);
+        } catch (error) { console.log(error); }
+    }
+
+    async function stopRecording() {
+        try {
+            if (!recording) return;
+            setIsRecording(false);
+            await recording.stopAndUnloadAsync();
+            const uri = recording.getURI();
+            setRecording(null);
+            if (uri) await sendToWhisper(uri);
+        } catch (error) { console.log("ERROR RECORDING:", error); }
+    }
+
+    async function sendToWhisper(uri: string) {
+        try {
+            const formData = new FormData();
+            formData.append("file", { uri, type: "audio/m4a", name: "audio.m4a" } as any);
+            formData.append("model", "whisper-1");
+            const response = await fetch("https://api.openai.com/v1/audio/transcriptions", {
+                method: "POST",
+                headers: { Authorization: `Bearer ${process.env.EXPO_PUBLIC_OPENAI_API_KEY}` },
+                body: formData,
+            });
+            const data = await response.json();
+            if (data.text) setRecognizedText(data.text);
+        } catch (error) { console.log("WHISPER ERROR:", error); }
+    }
 
     const float1 = noteAnim1.interpolate({ inputRange: [0, 1], outputRange: [0, -40] });
     const float2 = noteAnim2.interpolate({ inputRange: [0, 1], outputRange: [0, 50] });
@@ -97,7 +131,6 @@ export default function MainMenu (navigation : any){
     const float14 = noteAnim14.interpolate({ inputRange: [0, 1], outputRange: [0, 60] });
     const float15 = noteAnim15.interpolate({ inputRange: [0, 1], outputRange: [0, -30] });
     const float16 = noteAnim16.interpolate({ inputRange: [0, 1], outputRange: [0, 50] });
-
     const spinWave1 = waveAnim1.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
     const spinWave2 = waveAnim2.interpolate({ inputRange: [0, 1], outputRange: ['360deg', '0deg'] });
 
@@ -107,7 +140,6 @@ export default function MainMenu (navigation : any){
         <SafeAreaView style={{ flex: 1, backgroundColor: '#0a0914' }}>
             <View style={StyleSheet.absoluteFillObject}>
                 <View style={styles.darkBackground} />
-                
                 <Animated.View style={[styles.floatingNote, { top: 70, left: 35, transform: [{ translateY: float1 }] }]}>
                     <Feather name="music" size={26} color="rgba(227, 47, 236, 0.35)" />
                 </Animated.View>
@@ -144,77 +176,61 @@ export default function MainMenu (navigation : any){
                 <Animated.View style={[styles.floatingNote, { bottom: 320, right: 60, transform: [{ translateY: float15 }] }]}>
                     <Feather name="music" size={22} color="rgba(227, 47, 236, 0.25)" />
                 </Animated.View>
-
                 <View style={styles.waveContainer}>
                     <Animated.View style={[styles.waveBack, { transform: [{ rotate: spinWave1 }] }]} />
                     <Animated.View style={[styles.waveFront, { transform: [{ rotate: spinWave2 }] }]} />
                 </View>
             </View>
 
-            {/* Componente Profile en esquina superior derecha */}
+            {/* Profile en esquina superior derecha */}
             <Profile />
 
             <ScrollView contentContainerStyle={styles.container}>
                 <View style={styles.headerContainer}>
-                    <Text style={styles.title}>Hola a todos gente de youtube</Text>
+                    <Text style={styles.title}>RESound</Text>
+                    <Text style={styles.voiceText}>{recognizedText}</Text>
                 </View>
-                
+
                 <View style={styles.menuWrapper}>
                     <View style={styles.rowContainer}>
                         <Animated.View style={{ transform: [{ scale: scaleArtist }] }}>
-                            <TouchableOpacity 
-                            style={styles.buttonArtist}
-                            activeOpacity={1}
-                            onPressIn={() => animateScale(scaleArtist, 1.1)}
-                            onPressOut={() => animateScale(scaleArtist, 1)}
-                            onPress={()=> router.push('/reproducer')}>
-                                <Image
-                                source={require("@/assets/images/paleta.png")}
-                                style={styles.artistIcon}
-                                />
+                            <TouchableOpacity
+                                style={styles.buttonArtist} activeOpacity={1}
+                                onPressIn={() => animateScale(scaleArtist, 1.1)}
+                                onPressOut={() => animateScale(scaleArtist, 1)}
+                                onPress={() => router.push('/reproducer')}>
+                                <Image source={require("@/assets/images/paleta.png")} style={styles.artistIcon} />
                                 <Text style={styles.text}>Artista</Text>
                             </TouchableOpacity>
                         </Animated.View>
 
                         <Animated.View style={{ transform: [{ scale: scaleGenero }] }}>
-                            <TouchableOpacity 
-                            style={styles.buttonGenero}
-                            activeOpacity={1}
-                            onPressIn={() => animateScale(scaleGenero, 1.1)}
-                            onPressOut={() => animateScale(scaleGenero, 1)}>
-                                <Image
-                                source={require("@/assets/images/genero.png")}
-                                style={styles.generoIcon}
-                                />
+                            <TouchableOpacity
+                                style={styles.buttonGenero} activeOpacity={1}
+                                onPressIn={() => animateScale(scaleGenero, 1.1)}
+                                onPressOut={() => animateScale(scaleGenero, 1)}>
+                                <Image source={require("@/assets/images/genero.png")} style={styles.generoIcon} />
                                 <Text style={styles.text}>Género</Text>
                             </TouchableOpacity>
                         </Animated.View>
                     </View>
 
                     <Animated.View style={{ transform: [{ scale: scaleMusic }], alignItems: 'center' }}>
-                        <TouchableOpacity 
-                        style={styles.buttonMusic}
-                        activeOpacity={1}
-                        onPressIn={() => animateScale(scaleMusic, 1.1)}
-                        onPressOut={() => animateScale(scaleMusic, 1)}>
-                            <Image
-                            source={require("@/assets/images/musica.png")}
-                            style={styles.musicIcon}
-                            />
+                        <TouchableOpacity
+                            style={styles.buttonMusic} activeOpacity={1}
+                            onPressIn={() => animateScale(scaleMusic, 1.1)}
+                            onPressOut={() => animateScale(scaleMusic, 1)}>
+                            <Image source={require("@/assets/images/musica.png")} style={styles.musicIcon} />
                             <Text style={styles.text}>Canción</Text>
                         </TouchableOpacity>
                     </Animated.View>
 
                     <Animated.View style={{ transform: [{ scale: scaleAsist }], alignItems: 'center' }}>
-                        <TouchableOpacity 
-                        style={styles.buttonAsist}
-                        activeOpacity={1}
-                        onPressIn={() => animateScale(scaleAsist, 1.1)}
-                        onPressOut={() => animateScale(scaleAsist, 1)}>
-                            <Image
-                            source={require("@/assets/images/logonegro.png")}
-                            style={styles.asistIcon}
-                            />
+                        <TouchableOpacity
+                            style={styles.buttonAsist} activeOpacity={1}
+                            onPressIn={() => { animateScale(scaleAsist, 1.1); startRecording(); }}
+                            onPressOut={() => { animateScale(scaleAsist, 1); stopRecording(); }}>
+                            <Image source={require("@/assets/images/logonegro.png")} style={styles.asistIcon} />
                         </TouchableOpacity>
                     </Animated.View>
                 </View>
@@ -223,28 +239,28 @@ export default function MainMenu (navigation : any){
             <MiniPlayer />
         </SafeAreaView>
     );
-} 
+}
 
-const styles=StyleSheet.create({
-    container:{
-        backgroundColor:'transparent',
-        flexGrow: 1,               
-        justifyContent: 'center',  
-        alignItems:'center',
+const styles = StyleSheet.create({
+    container: {
+        backgroundColor: 'transparent',
+        flexGrow: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
         paddingHorizontal: 20,
-        paddingTop: 60,            
-        paddingBottom: 110,        
+        paddingTop: 60,
+        paddingBottom: 110,
     },
     darkBackground: {
         ...StyleSheet.absoluteFillObject,
-        backgroundColor: '#0a0914', 
+        backgroundColor: '#0a0914',
     },
     floatingNote: {
         position: 'absolute',
     },
     waveContainer: {
         position: 'absolute',
-        bottom: -330, 
+        bottom: -330,
         width: '100%',
         height: 450,
         alignItems: 'center',
@@ -253,134 +269,122 @@ const styles=StyleSheet.create({
         position: 'absolute',
         width: 610,
         height: 540,
-        borderTopLeftRadius: 280,   
-        borderTopRightRadius: 160,  
+        borderTopLeftRadius: 280,
+        borderTopRightRadius: 160,
         borderBottomLeftRadius: 220,
         borderBottomRightRadius: 250,
-        backgroundColor: 'rgba(108, 47, 235, 0.22)', 
+        backgroundColor: 'rgba(108, 47, 235, 0.22)',
         bottom: 0,
     },
     waveFront: {
         position: 'absolute',
         width: 570,
         height: 510,
-        borderTopLeftRadius: 150,   
-        borderTopRightRadius: 290,  
+        borderTopLeftRadius: 150,
+        borderTopRightRadius: 290,
         borderBottomLeftRadius: 260,
         borderBottomRightRadius: 180,
-        backgroundColor: 'rgba(227, 47, 236, 0.25)', 
+        backgroundColor: 'rgba(227, 47, 236, 0.25)',
         bottom: -15,
     },
     headerContainer: {
         width: '100%',
         alignItems: 'center',
-        marginBottom: 25,          
+        marginBottom: 25,
     },
-    title:{
-        fontSize:24,
-        fontFamily:"Montserrat_400Regular",
-        textAlign:'center',
+    title: {
+        fontSize: 32,
+        fontFamily: "Montserrat_400Regular",
+        textAlign: 'center',
         color: '#ffffff',
+    },
+    voiceText: {
+        color: "white",
+        marginTop: 10,
+        fontSize: 18,
     },
     menuWrapper: {
         width: '100%',
-        alignItems: 'center',      
+        alignItems: 'center',
     },
     rowContainer: {
         flexDirection: 'row',
         justifyContent: 'center',
-        width: '100%', 
-        gap: 20,        
-        maxWidth: 360,        
-        paddingHorizontal: 5, 
-        marginBottom: 25,     
+        width: '100%',
+        gap: 20,
+        maxWidth: 360,
+        paddingHorizontal: 5,
+        marginBottom: 25,
     },
-    buttonArtist:{
-        width:150,
-        height:100,
-        borderWidth:1,
-        borderColor: '#e32fec', 
-        borderRadius: 20,       
+    buttonArtist: {
+        width: 150,
+        height: 100,
+        borderWidth: 1,
+        borderColor: '#e32fec',
+        borderRadius: 20,
         backgroundColor: 'rgba(255, 255, 255, 0.04)',
-        alignItems:'center',
-        justifyContent:'center',
+        alignItems: 'center',
+        justifyContent: 'center',
         elevation: 3,
         shadowColor: "#000",
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.1,
         shadowRadius: 3,
     },
-    artistIcon:{
-        width:50,
-        height:50,
-        tintColor: '#ffffff',
-    },
-    text:{
-        fontSize:24,
-        fontFamily:"Montserrat_400Regular",
+    artistIcon: { width: 50, height: 50, tintColor: '#ffffff' },
+    text: {
+        fontSize: 24,
+        fontFamily: "Montserrat_400Regular",
         marginTop: 5,
         color: '#ffffff',
     },
-    buttonGenero:{
-        width:150,
-        height:100,
-        borderWidth:1,
+    buttonGenero: {
+        width: 150,
+        height: 100,
+        borderWidth: 1,
         borderColor: '#e32fec',
         borderRadius: 20,
         backgroundColor: 'rgba(255, 255, 255, 0.04)',
-        alignItems:'center',
-        justifyContent:'center',
+        alignItems: 'center',
+        justifyContent: 'center',
         elevation: 3,
         shadowColor: "#000",
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.1,
         shadowRadius: 3,
     },
-    generoIcon:{
-        width:50,
-        height:50,
-        tintColor: '#ffffff',
-    },
-    buttonMusic:{
-        width:150,
-        height:100,
-        borderWidth:1,
+    generoIcon: { width: 50, height: 50, tintColor: '#ffffff' },
+    buttonMusic: {
+        width: 150,
+        height: 100,
+        borderWidth: 1,
         borderColor: '#e32fec',
         borderRadius: 20,
         backgroundColor: 'rgba(255, 255, 255, 0.04)',
-        alignItems:'center',
-        justifyContent:'center',
-        marginBottom: 35,     
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: 35,
         elevation: 3,
         shadowColor: "#000",
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.1,
         shadowRadius: 3,
     },
-    musicIcon:{
-        width:50,
-        height:50,
-        tintColor: '#ffffff',
-    },
-    buttonAsist:{
-        width:140,
-        height:140,
-        borderRadius:70,       
-        borderWidth:2,
+    musicIcon: { width: 50, height: 50, tintColor: '#ffffff' },
+    buttonAsist: {
+        width: 140,
+        height: 140,
+        borderRadius: 70,
+        borderWidth: 2,
         borderColor: '#e32fec',
         backgroundColor: 'rgba(255, 255, 255, 0.04)',
-        alignItems:'center',
-        justifyContent:'center',
+        alignItems: 'center',
+        justifyContent: 'center',
         elevation: 4,
         shadowColor: "#000",
         shadowOffset: { width: 0, height: 3 },
         shadowOpacity: 0.15,
         shadowRadius: 4,
     },
-    asistIcon:{
-        width:70,
-        height:70,
-        resizeMode:'contain',
-        tintColor: '#ffffff',
-    },
-})
+    asistIcon: { width: 70, height: 70, resizeMode: 'contain', tintColor: '#ffffff' },
+});

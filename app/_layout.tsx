@@ -5,6 +5,8 @@ import 'react-native-reanimated';
 
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
+import { PlayerProvider } from '@/components/context/playercontext';
+
 export const unstable_settings = {
   anchor: '(tabs)',
 };
@@ -15,28 +17,33 @@ export default function RootLayout() {
 
   return (
 
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <PlayerProvider>
 
-      <Stack
-        screenOptions={{
-          headerShown:false,
-        }}
-      >
+      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
 
-        <Stack.Screen name="(tabs)" />
-
-        <Stack.Screen name="modal"
-          options={{
-            presentation:'modal',
-            title:'Modal',
+        <Stack
+          screenOptions={{
+            headerShown:false,
           }}
-        />
+        >
 
-      </Stack>
+          <Stack.Screen name="(tabs)" />
 
-      <StatusBar style="auto" />
+          <Stack.Screen
+            name="modal"
+            options={{
+              presentation:'modal',
+              title:'Modal',
+            }}
+          />
 
-    </ThemeProvider>
+        </Stack>
+
+        <StatusBar style="auto" />
+
+      </ThemeProvider>
+
+    </PlayerProvider>
 
   );
 }

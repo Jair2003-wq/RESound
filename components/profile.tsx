@@ -17,7 +17,7 @@ export default function Profile() {
 
   const slideAnim = useRef(new Animated.Value(WIDTH)).current;
 
-useEffect(() => {
+  useEffect(() => {
     const getUserData = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (session?.user) {
@@ -32,10 +32,7 @@ useEffect(() => {
       }
     };
 
-    // Cargar al montar
     getUserData();
-
-    // Recargar cada vez que el componente se hace visible
     const interval = setInterval(getUserData, 3000);
     return () => clearInterval(interval);
   }, []);
@@ -199,15 +196,9 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: '#EEE',
   },
-  option2: {
-    padding: 15,
-  },
-  option3: {
-    padding: 15,
-  },
-  option4: {
-    padding: 15,
-  },
+  option2: { padding: 15 },
+  option3: { padding: 15 },
+  option4: { padding: 15 },
   optionText: {
     fontSize: 22,
     fontWeight: '600',
