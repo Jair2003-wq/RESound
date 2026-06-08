@@ -1,15 +1,13 @@
-import {View,TouchableOpacity,StyleSheet, Animated, Easing} from 'react-native' // animated y Easing
-import { useRef } from 'react'; // useRef para mantener las referencias de las animaciones
-import Feather from '@expo/vector-icons/Feather'
+import { useThemeCustom } from '@/components/context/themecontext';
+import Feather from '@expo/vector-icons/Feather';
 import { useRouter } from "expo-router";
-import { useSafeAreaInsets } from 'react-native-safe-area-context'; 
-import AntDesign from '@expo/vector-icons/AntDesign'
-
+import { useRef } from 'react'; // useRef para mantener las referencias de las animaciones
+import { Animated, Easing, StyleSheet, TouchableOpacity, View } from 'react-native'; // animated y Easing
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 export default function BottomBar(){
+    const {theme}=useThemeCustom();
     const insets = useSafeAreaInsets(); 
     const router=useRouter();
-
-
     // CONFIGURACIÓN DE ANIMACIONES
     
     // Crear valores animados para la escala de cada botón empiezan en 1 = tamaño normal
@@ -40,7 +38,7 @@ export default function BottomBar(){
     // ---------------------------------------------------
 
     return(
-        <View style={[styles.container, { bottom: Math.max(insets.bottom, 16) + 20 }]}>
+        <View style={[styles.container, { bottom: Math.max(insets.bottom, 16) + 20 },{backgroundColor:theme.card},{borderColor:theme.border}]}>
             
             {/* BOTÓN HOME CON ANIMACIÓN */}
             {/* Se envuelve el Feather en un Animated.View para que se aplique la escala */}
@@ -48,10 +46,11 @@ export default function BottomBar(){
                 style={styles.button}
                 activeOpacity={1} // Desactiva la opacidad de TouchableOpacity para que solo se vea la escala
                 onPressIn={onPressInHome}   // Llama a la función de agrandar al tocar
-                onPressOut={onPressOutHome} // Llama a la función de normalizar al soltar
+                onPressOut={onPressOutHome}
+                onPress={()=> router.push('../main_menu')} // Llama a la función de normalizar al soltar
             >
                 <Animated.View style={{ transform: [{ scale: scaleHome }] }}>
-                    <Feather name='home' size={28}></Feather>
+                    <Feather name='home' size={28} color={theme.text}></Feather>
                 </Animated.View>
             </TouchableOpacity>
 
@@ -65,7 +64,7 @@ export default function BottomBar(){
                 onPress={()=> router.push('../search')}
             >
                 <Animated.View style={{ transform: [{ scale: scaleSearch }] }}>
-                    <Feather name='search' size={28}></Feather>
+                    <Feather name='search' size={28} color={theme.text}></Feather>
                 </Animated.View>
             </TouchableOpacity>
 
@@ -76,9 +75,10 @@ export default function BottomBar(){
                 activeOpacity={1} 
                 onPressIn={onPressInHeart}   
                 onPressOut={onPressOutHeart}
+                onPress={()=> router.push('../likes')}
             >
                 <Animated.View style={{ transform: [{ scale: scaleHeart }] }}>
-                    <Feather name='heart' size={28}></Feather>
+                    <Feather name='heart' size={28} color={theme.text}></Feather>
                 </Animated.View>
             </TouchableOpacity>
 
@@ -89,13 +89,13 @@ export default function BottomBar(){
 const styles=StyleSheet.create({
     container:{
         position:'absolute',
-        bottom:0, 
-        left:20,   
-        right:20,  
-        height:60, 
-        backgroundColor:'#bd8ceb',
-        borderRadius:20, 
-
+        top:760,
+        left:10,
+        right:10,    
+        height:50,
+        width:350,
+        borderWidth:1, 
+        borderRadius:10, 
         flexDirection:'row',
         justifyContent:'space-around',
         alignItems:'center',

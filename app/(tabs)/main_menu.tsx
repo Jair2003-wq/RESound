@@ -1,7 +1,8 @@
 import 'react-native-url-polyfill/auto';
 import { Montserrat_400Regular, useFonts } from "@expo-google-fonts/montserrat";
 import { useRouter } from "expo-router";
-
+import { useThemeCustom } from '@/components/context/themecontext';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import {
     Animated,
     Easing,
@@ -21,8 +22,10 @@ import Feather from '@expo/vector-icons/Feather';
 import { Audio } from "expo-av";
 
 import { useEffect, useRef, useState } from "react";
+import { useVoiceCommands } from '@/components/context/useVoiceCommands';
 
 export default function MainMenu() {
+    const {theme}=useThemeCustom();
 
     const router = useRouter();
 
@@ -31,6 +34,7 @@ export default function MainMenu() {
     const [recording, setRecording] = useState<any>(null);
 
     const [isRecording, setIsRecording] = useState(false);
+    const {handleVoiceCommand}=useVoiceCommands();
 
     const [fontsLoaded] = useFonts({
         Montserrat_400Regular
@@ -155,7 +159,11 @@ export default function MainMenu() {
                 setRecognizedText(data.text);
 
                 console.log("TEXTO:");
-                console.log(data.text);
+                console.log(data.text); 
+               if (data.text){
+                setRecognizedText(data.text);
+                handleVoiceCommand(data.text);
+            }
 
             }
 
@@ -190,155 +198,20 @@ export default function MainMenu() {
         }).start();
 
     };
-
-    // =========================
-    // ANIMACIONES FONDO
-    // =========================
-
-    const noteAnim1 = useRef(new Animated.Value(0)).current;
-    const noteAnim2 = useRef(new Animated.Value(0)).current;
-    const noteAnim3 = useRef(new Animated.Value(0)).current;
-    const noteAnim4 = useRef(new Animated.Value(0)).current;
-
-    useEffect(() => {
-
-        const startFloating = (
-            value: Animated.Value,
-            duration: number
-        ) => {
-
-            Animated.loop(
-                Animated.sequence([
-                    Animated.timing(value, {
-                        toValue: 1,
-                        duration: duration,
-                        easing: Easing.inOut(Easing.ease),
-                        useNativeDriver: true
-                    }),
-
-                    Animated.timing(value, {
-                        toValue: 0,
-                        duration: duration,
-                        easing: Easing.inOut(Easing.ease),
-                        useNativeDriver: true
-                    })
-                ])
-            ).start();
-
-        };
-
-        startFloating(noteAnim1, 3000);
-        startFloating(noteAnim2, 4200);
-        startFloating(noteAnim3, 3500);
-        startFloating(noteAnim4, 4800);
-
-    }, []);
-
-    const float1 = noteAnim1.interpolate({
-        inputRange: [0, 1],
-        outputRange: [0, -40]
-    });
-
-    const float2 = noteAnim2.interpolate({
-        inputRange: [0, 1],
-        outputRange: [0, 50]
-    });
-
-    const float3 = noteAnim3.interpolate({
-        inputRange: [0, 1],
-        outputRange: [0, -60]
-    });
-
-    const float4 = noteAnim4.interpolate({
-        inputRange: [0, 1],
-        outputRange: [0, 40]
-    });
-
-    if (!fontsLoaded) return null;
-
-
     return (
 
-        <SafeAreaView style={{ flex: 1, backgroundColor: '#0a0914' }}>
+        <SafeAreaView style={{ flex: 1, backgroundColor:theme.background }}>
 
             <View style={StyleSheet.absoluteFillObject}>
-
-                <View style={styles.darkBackground} />
-
-                <Animated.View style={[
-                    styles.floatingNote,
-                    {
-                        top: 70,
-                        left: 35,
-                        transform: [{ translateY: float1 }]
-                    }
-                ]}>
-                    <Feather
-                        name="music"
-                        size={26}
-                        color="rgba(227, 47, 236, 0.35)"
-                    />
-                </Animated.View>
-
-                <Animated.View style={[
-                    styles.floatingNote,
-                    {
-                        top: 110,
-                        right: 40,
-                        transform: [{ translateY: float3 }]
-                    }
-                ]}>
-                    <Feather
-                        name="music"
-                        size={32}
-                        color="rgba(227, 47, 236, 0.4)"
-                    />
-                </Animated.View>
-
-                <Animated.View style={[
-                    styles.floatingNote,
-                    {
-                        top: 180,
-                        left: 70,
-                        transform: [{ translateY: float2 }]
-                    }
-                ]}>
-                    <Feather
-                        name="music"
-                        size={20}
-                        color="rgba(108, 47, 235, 0.3)"
-                    />
-                </Animated.View>
-
-                <Animated.View style={[
-                    styles.floatingNote,
-                    {
-                        top: 220,
-                        right: 80,
-                        transform: [{ translateY: float4 }]
-                    }
-                ]}>
-                    <Feather
-                        name="music"
-                        size={22}
-                        color="rgba(108, 47, 235, 0.3)"
-                    />
-                </Animated.View>
-
             </View>
 
             <ScrollView contentContainerStyle={styles.container}>
 
                 <View style={styles.headerContainer}>
 
-                    <Text style={styles.title}>
+                    <Text style={[styles.title,{color:theme.text}]}>
                         RESound
                     </Text>
-
-                    <Text style={styles.voiceText}>
-                        {recognizedText}
-                    </Text>
-
                 </View>
 
                 <View style={styles.menuWrapper}>
@@ -352,7 +225,7 @@ export default function MainMenu() {
                         >
 
                             <TouchableOpacity
-                                style={styles.buttonArtist}
+                                style={[styles.buttonArtist,{borderColor:theme.border},{backgroundColor:theme.card}]}
                                 activeOpacity={1}
 
                                 onPressIn={() =>
@@ -367,13 +240,9 @@ export default function MainMenu() {
                                     router.push('../reproducer')
                                 }
                             >
+                                <MaterialCommunityIcons name="account-music" size={40} color={theme.text} />
 
-                                <Image
-                                    source={require("@/assets/images/paleta.png")}
-                                    style={styles.artistIcon}
-                                />
-
-                                <Text style={styles.text}>
+                                <Text style={[styles.text,{color:theme.text}]}>
                                     Artista
                                 </Text>
 
@@ -388,7 +257,7 @@ export default function MainMenu() {
                         >
 
                             <TouchableOpacity
-                                style={styles.buttonGenero}
+                                style={[styles.buttonGenero,{borderColor:theme.border},{backgroundColor:theme.card}]}
                                 activeOpacity={1}
 
                                 onPressIn={() =>
@@ -399,13 +268,9 @@ export default function MainMenu() {
                                     animateScale(scaleGenero, 1)
                                 }
                             >
+                                <MaterialCommunityIcons name="folder-music" size={40} color={theme.text} />
 
-                                <Image
-                                    source={require("@/assets/images/genero.png")}
-                                    style={styles.generoIcon}
-                                />
-
-                                <Text style={styles.text}>
+                                <Text style={[styles.text,{color:theme.text}]}>
                                     Género
                                 </Text>
 
@@ -423,7 +288,7 @@ export default function MainMenu() {
                     >
 
                         <TouchableOpacity
-                            style={styles.buttonMusic}
+                            style={[styles.buttonMusic,{borderColor:theme.border},{backgroundColor:theme.card}]}
                             activeOpacity={1}
 
                             onPressIn={() =>
@@ -434,13 +299,9 @@ export default function MainMenu() {
                                 animateScale(scaleMusic, 1)
                             }
                         >
+                            <MaterialCommunityIcons name="music" size={40} color={theme.text} />
 
-                            <Image
-                                source={require("@/assets/images/musica.png")}
-                                style={styles.musicIcon}
-                            />
-
-                            <Text style={styles.text}>
+                            <Text style={[styles.text,{color:theme.text}]}>
                                 Canción
                             </Text>
 
@@ -456,7 +317,7 @@ export default function MainMenu() {
                     >
 
                         <TouchableOpacity
-                            style={styles.buttonAsist}
+                            style={[styles.buttonAsist,{borderColor:theme.border},{backgroundColor:theme.card}]}
                             activeOpacity={1}
 
                             onPressIn={() => {
@@ -513,10 +374,6 @@ const styles = StyleSheet.create({
         backgroundColor: '#0a0914',
     },
 
-    floatingNote: {
-        position: 'absolute',
-    },
-
     headerContainer: {
         width: '100%',
         alignItems: 'center',
@@ -527,13 +384,6 @@ const styles = StyleSheet.create({
         fontSize: 32,
         fontFamily: "Montserrat_400Regular",
         textAlign: 'center',
-        color: '#ffffff',
-    },
-
-    voiceText: {
-        color: "white",
-        marginTop: 10,
-        fontSize: 18,
     },
 
     menuWrapper: {
@@ -555,9 +405,7 @@ const styles = StyleSheet.create({
         width: 150,
         height: 100,
         borderWidth: 1,
-        borderColor: '#e32fec',
         borderRadius: 20,
-        backgroundColor: 'rgba(255,255,255,0.04)',
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -572,14 +420,13 @@ const styles = StyleSheet.create({
         fontSize: 24,
         fontFamily: "Montserrat_400Regular",
         marginTop: 5,
-        color: '#ffffff',
+
     },
 
     buttonGenero: {
         width: 150,
         height: 100,
         borderWidth: 1,
-        borderColor: '#e32fec',
         borderRadius: 20,
         backgroundColor: 'rgba(255,255,255,0.04)',
         alignItems: 'center',
@@ -596,7 +443,6 @@ const styles = StyleSheet.create({
         width: 150,
         height: 100,
         borderWidth: 1,
-        borderColor: '#e32fec',
         borderRadius: 20,
         backgroundColor: 'rgba(255,255,255,0.04)',
         alignItems: 'center',
@@ -615,7 +461,6 @@ const styles = StyleSheet.create({
         height: 140,
         borderRadius: 70,
         borderWidth: 2,
-        borderColor: '#e32fec',
         backgroundColor: 'rgba(255,255,255,0.04)',
         alignItems: 'center',
         justifyContent: 'center',

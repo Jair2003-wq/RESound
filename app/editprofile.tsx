@@ -3,9 +3,10 @@ import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
-import { supabase } from "./lib/supabase";
-
+import { supabase } from "@/app/lib/supabase";
+import { useThemeCustom } from '@/components/context/themecontext';
 export default function EditProfile() {
+    const {theme}=useThemeCustom();
     const router = useRouter();
     const [fontsLoaded] = useFonts({ Montserrat_400Regular });
     const [loading, setLoading] = useState(false);
@@ -108,14 +109,19 @@ export default function EditProfile() {
 
     return (
         <View style={styles.container}>
-            <Text style={styles.titulo}>Editar perfil</Text>
+            {/* CAPA DE FONDO OSCURO SÓLO CON EL FONDO SÓLIDO */}
+            <View style={StyleSheet.absoluteFillObject}>
+                <View style={[styles.darkBackground,{backgroundColor:theme.background}]} />
+            </View>
+
+            <Text style={[styles.titulo,{color:theme.text}]}>Editar perfil</Text>
 
             <TouchableOpacity onPress={seleccionarFoto} disabled={loading}>
                 <View style={styles.avatarContainer}>
                     {fotoPerfil ? (
                         <Image
                             source={{ uri: fotoPerfil }}
-                            style={styles.avatar}
+                            style={[styles.avatar,{borderColor:theme.border}]}
                         />
                     ) : (
                         <View style={styles.avatarPlaceholder}>
@@ -129,7 +135,7 @@ export default function EditProfile() {
                             <ActivityIndicator color="white" />
                         </View>
                     ) : (
-                        <View style={styles.editBadge}>
+                        <View style={[styles.editBadge,{backgroundColor:theme.border}]}>
                             <Text style={styles.editBadgeText}>✎</Text>
                         </View>
                     )}
@@ -137,10 +143,10 @@ export default function EditProfile() {
             </TouchableOpacity>
 
             <Text style={styles.hint}>Toca la foto para cambiarla</Text>
-            <Text style={styles.nombre}>{nombre}</Text>
+            <Text style={[styles.nombre,{color:theme.text}]}>{nombre}</Text>
 
-            <TouchableOpacity style={styles.button} onPress={() => router.back()}>
-                <Text style={styles.buttonText}>Regresar</Text>
+            <TouchableOpacity style={[styles.button,{borderColor:theme.border},{backgroundColor:theme.card}]} onPress={() => router.back()}>
+                <Text style={[styles.buttonText,{color:theme.text}]}>Regresar</Text>
             </TouchableOpacity>
         </View>
     );
@@ -149,16 +155,19 @@ export default function EditProfile() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#fff",
+        backgroundColor: "#0a0914",
         alignItems: "center",
         justifyContent: "center",
+    },
+    darkBackground: {
+        ...StyleSheet.absoluteFillObject,
+        backgroundColor: '#0a0914', 
     },
     titulo: {
         fontSize: 24,
         fontFamily: "Montserrat_400Regular",
-        fontWeight: "bold",
         marginBottom: 30,
-        color: "#333",
+        color: "#ffffff",
     },
     avatarContainer: {
         position: "relative",
@@ -168,23 +177,22 @@ const styles = StyleSheet.create({
         width: 120,
         height: 120,
         borderRadius: 60,
-        borderWidth: 3,
-        borderColor: "#f285f8",
+        borderWidth: 2,
     },
     avatarPlaceholder: {
         width: 120,
         height: 120,
         borderRadius: 60,
-        backgroundColor: "#EEE",
+        backgroundColor: "rgba(255, 255, 255, 0.05)",
         justifyContent: "center",
         alignItems: "center",
-        borderWidth: 3,
-        borderColor: "#f285f8",
+        borderWidth: 1,
+        borderColor: "#D5346F",
     },
     avatarPlaceholderText: {
         fontSize: 48,
-        fontWeight: "bold",
-        color: "#aaa",
+        fontFamily: "Montserrat_400Regular",
+        color: "#ffffff",
     },
     loadingOverlay: {
         position: "absolute",
@@ -199,38 +207,45 @@ const styles = StyleSheet.create({
         position: "absolute",
         bottom: 0,
         right: 0,
-        backgroundColor: "#f285f8",
+        backgroundColor: "#D5346F",
         width: 34,
         height: 34,
         borderRadius: 17,
         justifyContent: "center",
         alignItems: "center",
-        borderWidth: 2,
-        borderColor: "white",
+        borderWidth: 1,
+        borderColor: "#0a0914",
     },
     editBadgeText: {
         color: "white",
         fontSize: 16,
     },
     hint: {
-        color: "gray",
+        color: "rgba(255, 255, 255, 0.5)",
         fontFamily: "Montserrat_400Regular",
         fontSize: 13,
         marginBottom: 10,
     },
     nombre: {
-        fontSize: 20,
+        fontSize: 24,
         fontFamily: "Montserrat_400Regular",
-        fontWeight: "bold",
         marginBottom: 40,
-        color: "#333",
+        color: "#ffffff",
     },
     button: {
-        backgroundColor: "#f285f8",
-        padding: 12,
-        width: 200,
-        alignItems: "center",
-        borderRadius: 8,
+        width: 150,
+        height: 50,
+        borderWidth: 1,
+        borderColor: '#D5346F', 
+        borderRadius: 20,       
+        backgroundColor: 'rgba(255, 255, 255, 0.04)',
+        alignItems: 'center',
+        justifyContent: 'center',
+        elevation: 3,
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 3,
     },
     buttonText: {
         color: "white",

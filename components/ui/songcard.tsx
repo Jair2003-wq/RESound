@@ -5,7 +5,7 @@ import {
     TouchableOpacity,
     View
 } from "react-native";
-
+import { useThemeCustom } from '@/components/context/themecontext';
 import Feather from '@expo/vector-icons/Feather';
 
 interface Props {
@@ -14,6 +14,7 @@ interface Props {
     image: any;
     liked?: boolean;
     onPress?: () => void;
+    onLike?:()=> void;
 }
 
 export default function SongCard({
@@ -21,13 +22,15 @@ export default function SongCard({
     artist,
     image,
     liked = false,
-    onPress
+    onPress,
+    onLike
 }: Props) {
+    const{theme}=useThemeCustom();
 
     return (
 
         <TouchableOpacity
-            style={styles.container}
+            style={[styles.container,{backgroundColor:theme.card,borderColor:theme.border}]}
             activeOpacity={0.85}
             onPress={onPress}
         >
@@ -37,17 +40,17 @@ export default function SongCard({
                 style={styles.image}
             />
 
-            <View style={styles.info}>
+            <View style={[styles.info,{borderColor:theme.border}]}>
 
                 <Text
-                    style={styles.title}
+                    style={[styles.title,{color:theme.text}]}
                     numberOfLines={1}
                 >
                     {title}
                 </Text>
 
                 <Text
-                    style={styles.artist}
+                    style={[styles.artist,{color:theme.text}]}
                     numberOfLines={1}
                 >
                     {artist}
@@ -55,12 +58,12 @@ export default function SongCard({
 
             </View>
 
-            <TouchableOpacity>
+            <TouchableOpacity onPress={onLike}>
 
                 <Feather
-                    name={liked ? "heart" : "heart"}
+                    name="heart"
                     size={22}
-                    color={liked ? "#ff2e63" : "black"}
+                    color={liked ? "#ff2e63" : theme.text}
 />
             </TouchableOpacity>
 
@@ -82,6 +85,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 15,
         marginBottom: 14,
         elevation: 3,
+        borderWidth:2,
     },
 
     image: {

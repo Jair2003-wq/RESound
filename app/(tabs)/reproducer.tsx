@@ -1,6 +1,6 @@
 import { Montserrat_400Regular, useFonts } from "@expo-google-fonts/montserrat";
 import { useLocalSearchParams } from "expo-router";
-
+import { useThemeCustom } from '@/components/context/themecontext';
 import {
     Animated,
     Easing,
@@ -26,6 +26,7 @@ import { usePlayer } from "@/components/context/playercontext";
 import { supabase } from "../lib/supabase";
 
 export default function Reproducer() {
+    const {theme}=useThemeCustom();
 
     const router = useRouter();
 
@@ -147,7 +148,7 @@ export default function Reproducer() {
         Animated.loop(
             Animated.timing(animation, {
                 toValue: -300,
-                duration: 7000,
+                duration: 6000,
                 easing: Easing.linear,
                 useNativeDriver: true,
             })
@@ -163,7 +164,7 @@ export default function Reproducer() {
 
     return (
 
-        <View style={styles.container}>
+        <View style={[styles.container,{backgroundColor:theme.background}]}>
 
             <TouchableOpacity
                 style={styles.arrowButton}
@@ -173,7 +174,7 @@ export default function Reproducer() {
                 <FontAwesome6
                     name="circle-arrow-left"
                     size={24}
-                    color="black"
+                    color={theme.text}
                 />
 
             </TouchableOpacity>
@@ -182,17 +183,18 @@ export default function Reproducer() {
                 source={{
                     uri: currentSong?.portada_url
                 }}
-                style={styles.cancion}
+                style={[styles.cancion,{borderColor:theme.border}]}
             />
 
-            <View style={styles.textContainer}>
+            <View style={[styles.textContainer,{borderColor:theme.text}]}>
 
                 <Animated.Text
                     style={[
                         styles.desc_cancion,
                         {
                             transform: [{ translateX: animation }]
-                        }
+                        },
+                        {color:theme.text}
                     ]}
                 >
                     {currentSong?.titulo}
@@ -205,17 +207,17 @@ export default function Reproducer() {
                 minimumValue={0}
                 maximumValue={duration}
                 value={position}
-                minimumTrackTintColor="black"
-                maximumTrackTintColor="gray"
-                thumbTintColor="black"
+                minimumTrackTintColor={theme.text}
+                maximumTrackTintColor={theme.text}
+                thumbTintColor={theme.text}
                 onSlidingComplete={handleSlider}
             />
 
-            <View style={styles.timeContainer}>
+            <View style={[styles.timeContainer]}>
 
-                <Text>{formatTime(position)}</Text>
+                <Text style={{color:theme.text}}>{formatTime(position)}</Text>
 
-                <Text>{formatTime(duration)}</Text>
+                <Text style={{color:theme.text}}>{formatTime(duration)}</Text>
 
             </View>
 
@@ -228,7 +230,7 @@ export default function Reproducer() {
                     <Entypo
                         name="controller-jump-to-start"
                         size={30}
-                        color="black"
+                        color={theme.text}
                     />
 
                 </TouchableOpacity>
@@ -245,7 +247,7 @@ export default function Reproducer() {
                                 : "controller-play"
                         }
                         size={35}
-                        color="black"
+                        color={theme.text}
                     />
 
                 </TouchableOpacity>
@@ -257,7 +259,7 @@ export default function Reproducer() {
                     <Entypo
                         name="controller-next"
                         size={30}
-                        color="black"
+                        color={theme.text}
                     />
 
                 </TouchableOpacity>
@@ -274,7 +276,7 @@ const styles = StyleSheet.create({
 
     container: {
         flex: 1,
-        backgroundColor: "#fff",
+        backgroundColor: "#141313",
         alignItems: "center",
     },
 
@@ -289,10 +291,12 @@ const styles = StyleSheet.create({
         height: 220,
         borderRadius: 20,
         marginTop: 170,
+        borderWidth:2,
         backgroundColor: "#ddd"
     },
 
     textContainer: {
+        color:"white",
         width: 250,
         overflow: "hidden",
         marginTop: 20,
@@ -301,6 +305,7 @@ const styles = StyleSheet.create({
     },
 
     desc_cancion: {
+        color:"white",
         fontSize: 24,
         fontFamily: "Montserrat_400Regular",
         position: "absolute",
@@ -312,12 +317,14 @@ const styles = StyleSheet.create({
     },
 
     timeContainer: {
+        color:"white",
         width: 250,
         flexDirection: "row",
         justifyContent: "space-between",
     },
 
     controls: {
+        color:"white",
         flexDirection: "row",
         alignItems: "center",
         gap: 30,
