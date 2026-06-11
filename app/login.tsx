@@ -1,8 +1,9 @@
+import CustomAlert from "@/components/CustomAlert";
 import { Montserrat_400Regular, useFonts } from "@expo-google-fonts/montserrat";
-import { useRouter } from "expo-router";
-import { useState, useRef, useEffect } from "react";
-import { Image, StyleSheet, Text, TextInput, TouchableOpacity, View, Animated, Easing, Alert, ActivityIndicator } from "react-native";
 import Feather from '@expo/vector-icons/Feather';
+import { useRouter } from "expo-router";
+import { useEffect, useRef, useState } from "react";
+import { ActivityIndicator, Animated, Easing, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { supabase } from "./lib/supabase";
 
 export default function Login( {navigation} : any){
@@ -10,9 +11,12 @@ export default function Login( {navigation} : any){
     const[email,setEmail]=useState("");
     const[password, setPassword]=useState("");
     const[loading, setLoading]=useState(false);
-    const[fontsLoaded]=useFonts({
-        Montserrat_400Regular
-    });
+    const[fontsLoaded]=useFonts({ Montserrat_400Regular });
+
+    const [alertVisible, setAlertVisible] = useState(false);
+    const [alertTitle, setAlertTitle] = useState("");
+    const [alertMessage, setAlertMessage] = useState("");
+    const showAlert = (title: string, message: string) => { setAlertTitle(title); setAlertMessage(message); setAlertVisible(true); };
 
     const logoTranslateY = useRef(new Animated.Value(-50)).current; 
     const logoOpacity = useRef(new Animated.Value(0)).current;
@@ -54,7 +58,6 @@ export default function Login( {navigation} : any){
         startFloating(noteAnim4, 4800);
         startFloating(noteAnim5, 3800);
         startFloating(noteAnim6, 5200);
-
         startWaves(waveAnim1, 14000);
         startWaves(waveAnim2, 10000);
 
@@ -103,7 +106,7 @@ export default function Login( {navigation} : any){
 
     const handleLogin = async () => {
         if(!email || !password){
-            alert("Completa los campos");
+            showAlert("Campos vacíos", "Por favor completa todos los campos");
             return;
         }
         setLoading(true);
@@ -114,17 +117,28 @@ export default function Login( {navigation} : any){
         
         if(error){
             setLoading(false);
-            Alert.alert("Error", error.message);
+            showAlert("Error", "Correo o contraseña incorrectos");
         } else {
-            // Actualizar ultimo_login
             if(data.user) {
                 await supabase
                     .from("usuarios")
                     .update({ ultimo_login: new Date().toISOString() })
                     .eq("id_usuario", data.user.id);
+
+                const { data: usuario } = await supabase
+                    .from("usuarios")
+                    .select("generos_seleccionados")
+                    .eq("id_usuario", data.user.id)
+                    .single();
+
+                setLoading(false);
+
+                if(usuario?.generos_seleccionados) {
+                    router.replace("/(tabs)/main_menu" as any);
+                } else {
+                    router.replace("../preferences");
+                }
             }
-            setLoading(false);
-            router.push("../preferences");
         }
     }
 
@@ -140,6 +154,8 @@ export default function Login( {navigation} : any){
 
     return(
         <View style={styles.container}>
+            <CustomAlert visible={alertVisible} title={alertTitle} message={alertMessage} onClose={() => setAlertVisible(false)} />
+
             <View style={StyleSheet.absoluteFillObject}>
                 <View style={styles.darkBackground} />
                 <Animated.View style={[styles.floatingNote, { top: 70, left: 35, transform: [{ translateY: float1 }] }]}>
@@ -168,16 +184,7 @@ export default function Login( {navigation} : any){
 
             <Animated.Image
                 source={require("@/assets/images/logo.png")}
-                style={[
-                    styles.logo,
-                    {
-                        opacity: logoOpacity,
-                        transform: [
-                            { translateY: logoTranslateY },
-                            { scale: logoBeatScale }
-                        ]
-                    }
-                ]}
+                style={[styles.logo, { opacity: logoOpacity, transform: [{ translateY: logoTranslateY }, { scale: logoBeatScale }] }]}
             />
 
             <Text style={styles.titleDark}>Bienvenido a RESound</Text>
@@ -361,7 +368,6 @@ const styles = StyleSheet.create({
         fontFamily:"Montserrat_400Regular",
         position:'absolute',
         top: 590, 
-
         alignSelf:'center',
     }
 })

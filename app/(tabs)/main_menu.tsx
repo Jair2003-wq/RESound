@@ -3,6 +3,7 @@ import { Montserrat_400Regular, useFonts } from "@expo-google-fonts/montserrat";
 import { useRouter } from "expo-router";
 import { useThemeCustom } from '@/components/context/themecontext';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import FontAwesome from '@expo/vector-icons/FontAwesome';
 import {
     Animated,
     Easing,
@@ -18,6 +19,7 @@ import {
 import MiniPlayer from "@/components/ui/miniplayer";
 
 import Feather from '@expo/vector-icons/Feather';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
 import { Audio } from "expo-av";
 
@@ -180,7 +182,7 @@ export default function MainMenu() {
     // ANIMACIONES BOTONES
     // =========================
 
-    const scaleArtist = useRef(new Animated.Value(1)).current;
+    const scalePlaylist = useRef(new Animated.Value(1)).current;
     const scaleGenero = useRef(new Animated.Value(1)).current;
     const scaleMusic = useRef(new Animated.Value(1)).current;
     const scaleAsist = useRef(new Animated.Value(1)).current;
@@ -220,30 +222,30 @@ export default function MainMenu() {
 
                         <Animated.View
                             style={{
-                                transform: [{ scale: scaleArtist }]
+                                transform: [{ scale: scalePlaylist }]
                             }}
                         >
 
                             <TouchableOpacity
-                                style={[styles.buttonArtist,{borderColor:theme.border},{backgroundColor:theme.card}]}
+                                style={[styles.buttonPlaylist,{borderColor:theme.border},{backgroundColor:theme.card}]}
                                 activeOpacity={1}
 
                                 onPressIn={() =>
-                                    animateScale(scaleArtist, 1.1)
+                                    animateScale(scalePlaylist, 1.1)
                                 }
 
                                 onPressOut={() =>
-                                    animateScale(scaleArtist, 1)
+                                    animateScale(scalePlaylist, 1)
                                 }
 
                                 onPress={() =>
-                                    router.push('../reproducer')
+                                    router.push('../playlist')
                                 }
                             >
-                                <MaterialCommunityIcons name="account-music" size={40} color={theme.text} />
+                                <MaterialIcons name="playlist-add" size={40} color={theme.text} />
 
                                 <Text style={[styles.text,{color:theme.text}]}>
-                                    Artista
+                                    Playlist
                                 </Text>
 
                             </TouchableOpacity>
@@ -259,6 +261,7 @@ export default function MainMenu() {
                             <TouchableOpacity
                                 style={[styles.buttonGenero,{borderColor:theme.border},{backgroundColor:theme.card}]}
                                 activeOpacity={1}
+                                onPress={()=>router.push('../generos')}
 
                                 onPressIn={() =>
                                     animateScale(scaleGenero, 1.1)
@@ -336,11 +339,7 @@ export default function MainMenu() {
 
                             }}
                         >
-
-                            <Image
-                                source={require("@/assets/images/logonegro.png")}
-                                style={styles.asistIcon}
-                            />
+                            <FontAwesome name="microphone" size={50} color={theme.text} />
 
                         </TouchableOpacity>
 
@@ -401,7 +400,7 @@ const styles = StyleSheet.create({
         marginBottom: 25,
     },
 
-    buttonArtist: {
+    buttonPlaylist: {
         width: 150,
         height: 100,
         borderWidth: 1,

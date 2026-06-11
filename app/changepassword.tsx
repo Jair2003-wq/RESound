@@ -1,17 +1,17 @@
-import { StyleSheet, Text, TextInput, TouchableOpacity, View, Image, Animated, Easing, Modal, Alert, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
-import { Montserrat_400Regular, useFonts } from "@expo-google-fonts/montserrat";
-import { useRouter } from "expo-router";
-import { useState, useRef, useEffect } from "react";
-import Feather from '@expo/vector-icons/Feather';
-import { supabase } from "./lib/supabase";
 import { useThemeCustom } from '@/components/context/themecontext';
+import CustomAlert from '@/components/CustomAlert';
+import { Montserrat_400Regular, useFonts } from "@expo-google-fonts/montserrat";
+import Feather from '@expo/vector-icons/Feather';
+import { useRouter } from "expo-router";
+import { useEffect, useRef, useState } from "react";
+import { ActivityIndicator, Animated, Easing, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { supabase } from "./lib/supabase";
 
 export default function RecoverPassword({ navigation }: any) {
     const {theme}=useThemeCustom();
     const [fontsLoaded] = useFonts({ Montserrat_400Regular });
     const router = useRouter();
     
-    // ESTADOS UNIFICADOS Corregidos
     const [user, setUser] = useState("");
     const [newPassword, setNewPassword] = useState("");
     const [confirmNewPassword, setConfirmNewPassword] = useState("");
@@ -19,12 +19,21 @@ export default function RecoverPassword({ navigation }: any) {
     const [mostrarModal, setMostrarModal] = useState(false);
     const [codigo, setCodigo] = useState("");
 
-    // CONFIGURACIÓN DE ANIMACIONES (ESTRICTAMENTE CONSERVADAS)
+    const [alertVisible, setAlertVisible] = useState(false);
+    const [alertTitle, setAlertTitle] = useState("");
+    const [alertMessage, setAlertMessage] = useState("");
+    const alertOnClose = useRef<(() => void) | null>(null);
+    const showAlert = (title: string, message: string, onClose?: () => void) => {
+        setAlertTitle(title);
+        setAlertMessage(message);
+        setAlertVisible(true);
+        if (onClose) alertOnClose.current = onClose;
+    };
+
     const logoTranslateY = useRef(new Animated.Value(-50)).current; 
     const logoOpacity = useRef(new Animated.Value(0)).current;
     const logoBeatScale = useRef(new Animated.Value(1)).current;
 
-    // ANIMACIONES PARA LAS NOTAS FLOTANTES Y LAS OLAS DE ABAJO
     const noteAnim1 = useRef(new Animated.Value(0)).current;
     const noteAnim2 = useRef(new Animated.Value(0)).current;
     const noteAnim3 = useRef(new Animated.Value(0)).current;
@@ -36,7 +45,6 @@ export default function RecoverPassword({ navigation }: any) {
     const waveAnim2 = useRef(new Animated.Value(0)).current;
 
     useEffect(() => {
-        // CONTROLADORES DE BUCLE PARA LAS NOTAS 
         const startFloating = (value: Animated.Value, duration: number) => {
             Animated.loop(
                 Animated.sequence([
@@ -58,7 +66,6 @@ export default function RecoverPassword({ navigation }: any) {
         startFloating(noteAnim4, 4800);
         startFloating(noteAnim5, 3800);
         startFloating(noteAnim6, 5200);
-
         startWaves(waveAnim1, 14000); 
         startWaves(waveAnim2, 10000); 
 
@@ -94,18 +101,17 @@ export default function RecoverPassword({ navigation }: any) {
         });
     }, []);
 
-    // LÓGICA DE BACKEND: ENVIAR SOLICITUD DE CAMBIO DE CONTRASEÑA
     const handleModify = async () => {
         if (!user || !newPassword || !confirmNewPassword) {
-            Alert.alert("Campos vacíos", "Completa todos los campos");
+            showAlert("Campos vacíos", "Por favor completa todos los campos");
             return;
         }
         if (newPassword !== confirmNewPassword) {
-            Alert.alert("Error", "Las contraseñas no coinciden");
+            showAlert("Error", "Las contraseñas no coinciden");
             return;
         }
         if (newPassword.length < 6) {
-            Alert.alert("Contraseña débil", "La contraseña debe tener al menos 6 caracteres");
+            showAlert("Contraseña débil", "La contraseña debe tener al menos 6 caracteres");
             return;
         }
 
@@ -114,17 +120,16 @@ export default function RecoverPassword({ navigation }: any) {
         setLoading(false);
 
         if (error) {
-            Alert.alert("Error", error.message);
+            showAlert("Error", "Espera un momento antes de solicitar otro código");
         } else {
-            Alert.alert("Código enviado", "Revisa tu correo para obtener el código de verificación");
+            showAlert("Código enviado", "Revisa tu correo para obtener el código de verificación");
             setMostrarModal(true);
         }
     };
 
-    // LÓGICA DE BACKEND: VERIFICAR CÓDIGO OTP Y CONFIGURAR NUEVA CONTRASEÑA
     const confirmarCodigo = async () => {
         if (!codigo) {
-            Alert.alert("Alerta", "Ingresa el código que se envió a tu correo");
+            showAlert("Código requerido", "Ingresa el código que se envió a tu correo");
             return;
         }
 
@@ -138,7 +143,7 @@ export default function RecoverPassword({ navigation }: any) {
 
         if (otpError) {
             setLoading(false);
-            Alert.alert("Error", "Código incorrecto o expirado");
+            showAlert("Error", "Código incorrecto o expirado");
             return;
         }
 
@@ -149,16 +154,13 @@ export default function RecoverPassword({ navigation }: any) {
         setLoading(false);
 
         if (updateError) {
-            Alert.alert("Error", updateError.message);
+            showAlert("Error", updateError.message);
         } else {
-            Alert.alert("¡Listo!", "Contraseña actualizada exitosamente", [
-                { text: "OK", onPress: () => router.push("/login") }
-            ]);
             setMostrarModal(false);
+            showAlert("¡Listo! 🎉", "Contraseña actualizada exitosamente", () => router.push("/login"));
         }
     };
 
-    // INTERPOLACIONES DE DISEÑO
     const float1 = noteAnim1.interpolate({ inputRange: [0, 1], outputRange: [0, -40] });
     const float2 = noteAnim2.interpolate({ inputRange: [0, 1], outputRange: [0, 50] });
     const float3 = noteAnim3.interpolate({ inputRange: [0, 1], outputRange: [0, -60] });
@@ -177,37 +179,36 @@ export default function RecoverPassword({ navigation }: any) {
             behavior={Platform.OS === "ios" ? "padding" : "height"}
         >
             <View style={styles.container}>
-                {/* FONDO OSCURO CON NOTAS FLOTANTES Y OLAS EN LA PARTE DE ABAJO */}
+                <CustomAlert
+                    visible={alertVisible}
+                    title={alertTitle}
+                    message={alertMessage}
+                    onClose={() => {
+                        setAlertVisible(false);
+                        if (alertOnClose.current) { alertOnClose.current(); alertOnClose.current = null; }
+                    }}
+                />
+
                 <View style={StyleSheet.absoluteFillObject}>
                     <View style={styles.darkBackground} />
-
-                    {/* Lluvia de Notas de abajo */}
                     <Animated.View style={[styles.floatingNote, { top: 70, left: 35, transform: [{ translateY: float1 }] }]}>
                         <Feather name="music" size={26} color="rgba(227, 47, 236, 0.35)" />
                     </Animated.View>
-
                     <Animated.View style={[styles.floatingNote, { top: 180, left: 70, transform: [{ translateY: float2 }] }]}>
                         <Feather name="music" size={20} color="rgba(108, 47, 235, 0.3)" />
                     </Animated.View>
-
                     <Animated.View style={[styles.floatingNote, { top: 110, right: 40, transform: [{ translateY: float3 }] }]}>
                         <Feather name="music" size={32} color="rgba(227, 47, 236, 0.4)" />
                     </Animated.View>
-
                     <Animated.View style={[styles.floatingNote, { top: 220, right: 80, transform: [{ translateY: float4 }] }]}>
                         <Feather name="music" size={22} color="rgba(108, 47, 235, 0.3)" />
                     </Animated.View>
-
-                    {/* Notas flotantes en zona medio/baja */}
                     <Animated.View style={[styles.floatingNote, { bottom: 260, left: 50, transform: [{ translateY: float5 }] }]}>
                         <Feather name="music" size={28} color="rgba(108, 47, 235, 0.35)" />
                     </Animated.View>
-
                     <Animated.View style={[styles.floatingNote, { bottom: 220, right: 45, transform: [{ translateY: float6 }] }]}>
                         <Feather name="music" size={31} color="rgba(227, 47, 236, 0.35)" />
                     </Animated.View>
-
-                    {/* OLAS FLUIDAS EN LA PARTE DE ABAJO */}
                     <View style={styles.waveContainer}>
                         <Animated.View style={[styles.waveBack, { transform: [{ rotate: spinWave1 }] }]} />
                         <Animated.View style={[styles.waveFront, { transform: [{ rotate: spinWave2 }] }]} />
@@ -267,7 +268,6 @@ export default function RecoverPassword({ navigation }: any) {
                     </TouchableOpacity>
                 </ScrollView>
 
-                {/* MODAL DE VERIFICACIÓN OTP DE HÉCTOR */}
                 <Modal visible={mostrarModal} transparent animationType="fade">
                     <KeyboardAvoidingView
                         style={styles.overlay}
@@ -277,11 +277,9 @@ export default function RecoverPassword({ navigation }: any) {
                             <Text style={[styles.modalTitle, { color: '#ffffff' }]}>
                                 Ingresa el código de verificación
                             </Text>
-
                             <Text style={styles.modalSubtitle}>
                                 Se envió un código a {user}
                             </Text>
-
                             <TextInput
                                 placeholder="6 dígitos"
                                 placeholderTextColor="#888888"
@@ -292,7 +290,6 @@ export default function RecoverPassword({ navigation }: any) {
                                 maxLength={6}
                                 autoFocus={true}
                             />
-
                             <TouchableOpacity
                                 style={styles.buttonModal}
                                 onPress={confirmarCodigo}
@@ -304,7 +301,6 @@ export default function RecoverPassword({ navigation }: any) {
                                     <Text style={styles.textbutModal}>Confirmar</Text>
                                 )}
                             </TouchableOpacity>
-
                             <TouchableOpacity onPress={() => setMostrarModal(false)}>
                                 <Text style={styles.cancelar}>Cancelar</Text>
                             </TouchableOpacity>

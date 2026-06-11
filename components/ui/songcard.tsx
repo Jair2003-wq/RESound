@@ -15,6 +15,10 @@ interface Props {
     liked?: boolean;
     onPress?: () => void;
     onLike?:()=> void;
+
+    showAddButton?:boolean;
+    onAdd?: ()=> void;
+    added?:boolean;
 }
 
 export default function SongCard({
@@ -23,7 +27,10 @@ export default function SongCard({
     image,
     liked = false,
     onPress,
-    onLike
+    onLike,
+    showAddButton,
+    onAdd,
+    added,
 }: Props) {
     const{theme}=useThemeCustom();
 
@@ -57,17 +64,32 @@ export default function SongCard({
                 </Text>
 
             </View>
+            {showAddButton ? (
+                <TouchableOpacity onPress={onAdd}
+                disabled={added}>
+                    <Feather
+                    name={added ? "check-circle": "plus-circle"}
+                    size={24}
+                    color={added ? "#22c55e": theme.text}
+                    
+                    />
+                </TouchableOpacity>
+
+
+
+            ):(
 
             <TouchableOpacity onPress={onLike}>
 
                 <Feather
                     name="heart"
                     size={22}
-                    color={liked ? "#ff2e63" : theme.text}
-/>
+                    color={liked ? "#ff2e63" : theme.text}/>
             </TouchableOpacity>
+            )}
 
         </TouchableOpacity>
+
 
     )
 

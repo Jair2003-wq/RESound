@@ -20,7 +20,7 @@ import { useFavorites } from "@/components/context/favoritescontext";
 export default function SearchScreen() {
     const {theme}=useThemeCustom();
 
-    const {favorites,setFavorites}=useFavorites();
+    const {favorites,setFavorites,loadFavorites}=useFavorites();
 
     const router = useRouter();
 
@@ -72,23 +72,9 @@ export default function SearchScreen() {
     }, [search, songs]);
 
     useEffect(()=>{
+        getSongs();
         loadFavorites();
     },[]);
-    async function loadFavorites() {
-        const {data:authData}=await supabase.auth.getUser();
-        if(!authData.user)return;
-        const{data,error}= await supabase
-           .from("favoritos")
-           .select("id_cancion")
-           .eq("id_usuario",authData.user.id);
-        if(error){
-            console.log(error);
-            return;
-        }
-        setFavorites(data.map(f =>f.id_cancion));
-
-        
-    }
     async function toggleFavorite(song:any) {
 
     const { data: authData } = await supabase.auth.getUser();

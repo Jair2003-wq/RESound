@@ -1,10 +1,12 @@
-import { Montserrat_400Regular, useFonts } from "@expo-google-fonts/montserrat";
-import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import * as ImagePicker from "expo-image-picker";
 import { supabase } from "@/app/lib/supabase";
 import { useThemeCustom } from '@/components/context/themecontext';
+import CustomAlert from "@/components/CustomAlert";
+import { Montserrat_400Regular, useFonts } from "@expo-google-fonts/montserrat";
+import * as ImagePicker from "expo-image-picker";
+import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+
 export default function EditProfile() {
     const {theme}=useThemeCustom();
     const router = useRouter();
@@ -13,6 +15,11 @@ export default function EditProfile() {
     const [fotoPerfil, setFotoPerfil] = useState<string | null>(null);
     const [userId, setUserId] = useState<string | null>(null);
     const [nombre, setNombre] = useState("");
+
+    const [alertVisible, setAlertVisible] = useState(false);
+    const [alertTitle, setAlertTitle] = useState("");
+    const [alertMessage, setAlertMessage] = useState("");
+    const showAlert = (title: string, message: string) => { setAlertTitle(title); setAlertMessage(message); setAlertVisible(true); };
 
     useEffect(() => {
         const cargarPerfil = async () => {
@@ -26,7 +33,6 @@ export default function EditProfile() {
                     .single();
                 if (data) {
                     setNombre(data.nombre || "");
-                    // Agregar timestamp para evitar caché
                     if (data.foto_perfil) {
                         setFotoPerfil(`${data.foto_perfil}?t=${Date.now()}`);
                     }
@@ -39,7 +45,7 @@ export default function EditProfile() {
     const seleccionarFoto = async () => {
         const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
         if (status !== "granted") {
-            Alert.alert("Permiso denegado", "Necesitamos acceso a tu galería para cambiar la foto");
+            showAlert("Permiso denegado", "Necesitamos acceso a tu galería para cambiar la foto");
             return;
         }
 
@@ -64,7 +70,6 @@ export default function EditProfile() {
             const blob = await response.blob();
             const arrayBuffer = await new Response(blob).arrayBuffer();
 
-            // Nombre único con timestamp para forzar nueva imagen
             const fileName = `${userId}/avatar_${Date.now()}.jpg`;
 
             const { error: uploadError } = await supabase.storage
@@ -75,7 +80,7 @@ export default function EditProfile() {
                 });
 
             if (uploadError) {
-                Alert.alert("Error", uploadError.message);
+                showAlert("Error", uploadError.message);
                 setLoading(false);
                 return;
             }
@@ -92,14 +97,13 @@ export default function EditProfile() {
                 .eq("id_usuario", userId);
 
             if (updateError) {
-                Alert.alert("Error", updateError.message);
+                showAlert("Error", updateError.message);
             } else {
-                // Forzar recarga con timestamp
                 setFotoPerfil(`${publicUrl}?t=${Date.now()}`);
-                Alert.alert("¡Listo!", "Foto de perfil actualizada");
+                showAlert("¡Listo! 🎉", "Foto de perfil actualizada correctamente");
             }
         } catch (error) {
-            Alert.alert("Error", "No se pudo subir la foto");
+            showAlert("Error", "No se pudo subir la foto");
         }
 
         setLoading(false);
@@ -109,7 +113,8 @@ export default function EditProfile() {
 
     return (
         <View style={styles.container}>
-            {/* CAPA DE FONDO OSCURO SÓLO CON EL FONDO SÓLIDO */}
+            <CustomAlert visible={alertVisible} title={alertTitle} message={alertMessage} onClose={() => setAlertVisible(false)} />
+
             <View style={StyleSheet.absoluteFillObject}>
                 <View style={[styles.darkBackground,{backgroundColor:theme.background}]} />
             </View>
