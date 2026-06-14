@@ -47,7 +47,7 @@ export default function BottomBar(){
                 activeOpacity={1} // Desactiva la opacidad de TouchableOpacity para que solo se vea la escala
                 onPressIn={onPressInHome}   // Llama a la función de agrandar al tocar
                 onPressOut={onPressOutHome}
-                onPress={()=> router.push('../main_menu')} // Llama a la función de normalizar al soltar
+                onPress={()=> router.replace('/main_menu')} // Llama a la función de normalizar al soltar
             >
                 <Animated.View style={{ transform: [{ scale: scaleHome }] }}>
                     <Feather name='home' size={28} color={theme.text}></Feather>
@@ -61,7 +61,7 @@ export default function BottomBar(){
                 activeOpacity={1} 
                 onPressIn={onPressInSearch}   
                 onPressOut={onPressOutSearch} 
-                onPress={()=> router.push('../search')}
+                onPress={()=> router.replace('/search')}
             >
                 <Animated.View style={{ transform: [{ scale: scaleSearch }] }}>
                     <Feather name='search' size={28} color={theme.text}></Feather>
@@ -75,7 +75,7 @@ export default function BottomBar(){
                 activeOpacity={1} 
                 onPressIn={onPressInHeart}   
                 onPressOut={onPressOutHeart}
-                onPress={()=> router.push('../likes')}
+                onPress={()=> router.replace('/likes')}
             >
                 <Animated.View style={{ transform: [{ scale: scaleHeart }] }}>
                     <Feather name='heart' size={28} color={theme.text}></Feather>

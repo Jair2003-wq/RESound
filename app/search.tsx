@@ -161,8 +161,8 @@ export default function SearchScreen() {
                         }}
                         liked={favorites.includes(item.id_cancion)}
                         onLike={()=>toggleFavorite(item)}
-                        onPress={() => router.push({
-                            pathname:'../reproducer',
+                        onPress={() => router.replace({
+                            pathname:'/reproducer',
                             params:{
                                 song:JSON.stringify(item)
                             }

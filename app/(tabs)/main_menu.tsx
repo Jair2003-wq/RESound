@@ -1,13 +1,12 @@
-import 'react-native-url-polyfill/auto';
-import { Montserrat_400Regular, useFonts } from "@expo-google-fonts/montserrat";
-import { useRouter } from "expo-router";
 import { useThemeCustom } from '@/components/context/themecontext';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { Montserrat_400Regular, useFonts } from "@expo-google-fonts/montserrat";
 import FontAwesome from '@expo/vector-icons/FontAwesome';
+import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { useRouter } from "expo-router";
 import {
     Animated,
     Easing,
-    Image,
     SafeAreaView,
     ScrollView,
     StyleSheet,
@@ -15,16 +14,16 @@ import {
     TouchableOpacity,
     View
 } from "react-native";
+import 'react-native-url-polyfill/auto';
 
 import MiniPlayer from "@/components/ui/miniplayer";
-
-import Feather from '@expo/vector-icons/Feather';
+import AntDesign from '@expo/vector-icons/AntDesign';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
 import { Audio } from "expo-av";
 
-import { useEffect, useRef, useState } from "react";
 import { useVoiceCommands } from '@/components/context/useVoiceCommands';
+import { useRef, useState } from "react";
 
 export default function MainMenu() {
     const {theme}=useThemeCustom();
@@ -186,6 +185,7 @@ export default function MainMenu() {
     const scaleGenero = useRef(new Animated.Value(1)).current;
     const scaleMusic = useRef(new Animated.Value(1)).current;
     const scaleAsist = useRef(new Animated.Value(1)).current;
+    const scaleForYou = useRef(new Animated.Value(1)).current;
 
     const animateScale = (
         animatedValue: Animated.Value,
@@ -280,9 +280,8 @@ export default function MainMenu() {
                             </TouchableOpacity>
 
                         </Animated.View>
-
-                    </View>
-
+                        </View>
+                        <View style={styles.rowContainer}>
                     <Animated.View
                         style={{
                             transform: [{ scale: scaleMusic }],
@@ -291,8 +290,9 @@ export default function MainMenu() {
                     >
 
                         <TouchableOpacity
-                            style={[styles.buttonMusic,{borderColor:theme.border},{backgroundColor:theme.card}]}
+                            style={[styles.buttonTop,{borderColor:theme.border},{backgroundColor:theme.card}]}
                             activeOpacity={1}
+                            onPress={()=>router.push('../top10')}
 
                             onPressIn={() =>
                                 animateScale(scaleMusic, 1.1)
@@ -302,15 +302,35 @@ export default function MainMenu() {
                                 animateScale(scaleMusic, 1)
                             }
                         >
-                            <MaterialCommunityIcons name="music" size={40} color={theme.text} />
+                            <AntDesign name="fire" size={35} color={theme.text} />
 
-                            <Text style={[styles.text,{color:theme.text}]}>
-                                Canción
+                            <Text style={[styles.textTops,{color:theme.text}]}>
+                                Mas reproducidos
                             </Text>
 
                         </TouchableOpacity>
 
                     </Animated.View>
+
+                    <Animated.View
+                    style={{
+                        transform:[{scale:scaleForYou}],
+                        alignItems:'center',
+                    }}
+                    >
+                        <TouchableOpacity
+                        style={[styles.buttonForYou,{borderColor:theme.border},{backgroundColor:theme.card}]}
+                        activeOpacity={1}
+                        onPress={()=>router.push('../foryou')}>
+                             <FontAwesome6 name="face-smile-beam" size={40} color={theme.text} />
+                        <Text style={[styles.text,{color:theme.text}]}>
+                            Para ti
+                        </Text>
+
+                        </TouchableOpacity>
+
+                    </Animated.View>
+                    </View>
 
                     <Animated.View
                         style={{
@@ -394,10 +414,10 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'center',
         width: '100%',
-        gap: 20,
+        gap: 30,
         maxWidth: 360,
         paddingHorizontal: 5,
-        marginBottom: 25,
+        marginBottom: 14,
     },
 
     buttonPlaylist: {
@@ -409,11 +429,6 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
 
-    artistIcon: {
-        width: 50,
-        height: 50,
-        tintColor: '#ffffff',
-    },
 
     text: {
         fontSize: 24,
@@ -427,18 +442,11 @@ const styles = StyleSheet.create({
         height: 100,
         borderWidth: 1,
         borderRadius: 20,
-        backgroundColor: 'rgba(255,255,255,0.04)',
         alignItems: 'center',
         justifyContent: 'center',
     },
 
-    generoIcon: {
-        width: 50,
-        height: 50,
-        tintColor: '#ffffff',
-    },
-
-    buttonMusic: {
+    buttonTop: {
         width: 150,
         height: 100,
         borderWidth: 1,
@@ -448,13 +456,20 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         marginBottom: 35,
     },
-
-    musicIcon: {
-        width: 50,
-        height: 50,
-        tintColor: '#ffffff',
+    buttonForYou:{
+        width:150,
+        height:100,
+        borderWidth:1,
+        borderRadius:20,
+        alignItems:'center',
+        justifyContent:'center',
+        marginBottom:35,
     },
-
+    textTops: {
+        fontSize: 18,
+        fontFamily: "Montserrat_400Regular",
+        marginTop: 5,
+    },
     buttonAsist: {
         width: 140,
         height: 140,
@@ -464,12 +479,4 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
-
-    asistIcon: {
-        width: 70,
-        height: 70,
-        resizeMode: 'contain',
-        tintColor: '#ffffff',
-    },
-
 });

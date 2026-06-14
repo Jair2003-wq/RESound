@@ -13,18 +13,14 @@ export function PlayerProvider({ children }: any) {
   const [songs, setSongs] = useState<any[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  // 🔹 Cargar canciones desde Supabase al iniciar
   async function fetchSongs() {
     const { data, error } = await supabase
       .from("canciones")
       .select("id_cancion, titulo, archivo_url");
-
     if (error) {
       console.log("Error cargando canciones:", error);
       return;
     }
-
-    console.log("Canciones cargadas:", data);
     setSongs(data);
   }
 
@@ -49,8 +45,26 @@ export function PlayerProvider({ children }: any) {
       );
 
       setSound(newSound);
+
       if (songData) {
         setCurrentSong(songData);
+        const { error: rpcError } = await supabase.rpc("incrementar_reproducciones", {
+          cancion_id: songData.id_cancion,
+        });
+        if (rpcError) console.log("ERROR RPC:", rpcError);
+        const { data: { session } } = await supabase.auth.getSession();
+        console.log("SESSION:",session?.user?.id)
+        if (session?.user) {
+          const { error: histError } = await supabase
+            .from("historial_reproduccion")
+            .insert({
+              id_usuario: session.user.id,
+              id_cancion: songData.id_cancion,
+              fecha_reprod: new Date().toISOString(),
+            });
+          console.log("ERROR HISTORIAL:", histError);
+          console.log("CANCION ID:", songData.id_cancion);
+        }
       }
 
       newSound.setOnPlaybackStatusUpdate((status: any) => {
@@ -70,7 +84,6 @@ export function PlayerProvider({ children }: any) {
       if (!sound) return;
       const status = await sound.getStatusAsync();
       if (!status.isLoaded) return;
-
       if (isPlaying) {
         await sound.pauseAsync();
       } else {
@@ -83,10 +96,8 @@ export function PlayerProvider({ children }: any) {
 
   async function nextSong() {
     if (songs.length === 0) return;
-
     const nextIndex = currentIndex + 1 >= songs.length ? 0 : currentIndex + 1;
     const next = songs[nextIndex];
-
     setCurrentIndex(nextIndex);
     setCurrentSong(next);
     await loadAudio(next.archivo_url, next);
@@ -94,11 +105,8 @@ export function PlayerProvider({ children }: any) {
 
   async function previousSong() {
     if (songs.length === 0) return;
-
-    const prevIndex =
-      currentIndex - 1 < 0 ? songs.length - 1 : currentIndex - 1;
+    const prevIndex = currentIndex - 1 < 0 ? songs.length - 1 : currentIndex - 1;
     const prev = songs[prevIndex];
-
     setCurrentIndex(prevIndex);
     setCurrentSong(prev);
     await loadAudio(prev.archivo_url, prev);

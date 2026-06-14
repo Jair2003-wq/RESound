@@ -128,7 +128,7 @@ export default function LikesScreen() {
                         liked={true}
                         onLike={() => toggleFavorite(item)}
                         onPress={() =>
-                            router.push({
+                            router.replace({
                                 pathname: "../reproducer",
                                 params: {
                                     song: JSON.stringify(item)
